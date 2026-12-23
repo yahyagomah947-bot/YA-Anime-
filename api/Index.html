@@ -1,4 +1,14 @@
 fetch('https://api.jikan.moe/v4/top/anime')
   .then(response => response.json())
-  .then(data => console.log(data));
+  fetch('https://api.jikan.moe/v4/top/anime')
+  .then(response => response.json())
+  .then(data => {
+    const container = document.getElementById('anime-container');
+    data.data.forEach(anime => {
+      const title = document.createElement('h3');
+      title.textContent = anime.title;
+      container.appendChild(title);
+    });
+  });
+
 <div id="anime-container"></div>
