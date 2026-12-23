@@ -1,12 +1,51 @@
-fetch('https://api.jikan.moe/v4/top/anime')
-  .then(response => response.json())
-  .then(data => {
-    const container = document.getElementById('anime-container');
-    data.data.forEach(anime => {
-      const title = document.createElement('h3');
-      title.textContent = anime.title;
-      container.appendChild(title);
-    });
-  });
-</script>
-<div id="anime-container"></div>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أفضل الأنمي والمانجا</title>
+    <style>
+        body { font-family: Arial, sans-serif; direction: rtl; text-align: right; background-color: #f4f4f4; margin: 0; padding: 20px; }
+        .container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+        .card { background: white; border: 1px solid #ddd; border-radius: 8px; width: 220px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card img { max-width: 100%; height: auto; border-radius: 4px; }
+        .card h3 { font-size: 1.1em; margin: 10px 0; }
+        .card p { font-size: 0.9em; color: #555; }
+        .card a { display: inline-block; margin-top: 10px; padding: 8px 12px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <h1>أشهر الأنمي والمانجا</h1>
+    <div id="content-container" class="container"></div>
+
+    <script>
+        async function fetchData(url, type) {
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                const container = document.getElementById('content-container');
+                
+                // عرض أول 5 نتائج فقط لتجنب التحميل الزائد
+                data.data.slice(0, 5).forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <img src="${item.images.jpg.image_url}" alt="${item.title}">
+                        <h3>${item.title}</h3>
+                        <p>${type === 'anime' ? 'الحلقات: ' + (item.episodes || 'غير محدد') : 'الفصول: ' + (item.chapters || 'غير محدد')}</p>
+                        <a href="${item.url}" target="_blank">المزيد من التفاصيل</a>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('خطأ في جلب البيانات:', error);
+            }
+        }
+
+        // جلب الأنمي والمانجا
+        fetchData('https://api.jikan.moe/v4/top/anime', 'anime');
+        fetchData('https://api.jikan.moe/v4/top/manga', 'manga');
+    </script>
+</body>
+</html>
