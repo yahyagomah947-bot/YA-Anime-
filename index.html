@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5797699319434132"
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5797699319434132"
      crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -55,6 +56,10 @@
             50% { box-shadow: 0 0 15px #eab308; }
             100% { box-shadow: 0 0 5px #eab308; }
         }
+        .sidebar-link.active {
+            background-color: var(--theme-primary);
+            color: #fff;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -63,6 +68,9 @@
     <header class="bg-[#111622]/95 backdrop-blur-md border-b border-gray-800 sticky top-0 z-40">
         <div class="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3 cursor-pointer" onclick="resetHome()">
+                <button onclick="toggleSidebar(event)" class="lg:hidden bg-[#1a2234] p-2 rounded-xl border border-gray-700 text-gray-300 hover:text-white">
+                    ☰
+                </button>
                 <div class="w-10 h-10 theme-bg rounded-xl flex items-center justify-center font-black text-xl shadow-lg shadow-rose-600/30 text-white">YA</div>
                 <h1 class="text-2xl font-black tracking-wide bg-gradient-to-l from-rose-500 to-amber-400 bg-clip-text text-transparent">YA Anime</h1>
             </div>
@@ -82,13 +90,6 @@
                     <option value="#9333ea">🎨 بنفسجي نيون</option>
                 </select>
 
-                <button onclick="setFilter('all')" id="btnAll" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-bg text-white transition">مكتبتي</button>
-                <button onclick="setFilter('jikan_anime')" id="btnJikanAnime" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1a2234] text-gray-300 hover:bg-gray-800 transition">🔥 أشهر الأنمي</button>
-                <button onclick="setFilter('jikan_manga')" id="btnJikanManga" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1a2234] text-gray-300 hover:bg-gray-800 transition">📚 المانغا</button>
-                <button onclick="setFilter('fav')" id="btnFav" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1a2234] text-gray-300 hover:bg-gray-800 transition flex items-center gap-1">
-                    <span>المفضلة</span>
-                    <span id="favCount" class="theme-bg text-white text-xs px-1.5 py-0.5 rounded-full">0</span>
-                </button>
                 <button onclick="openAddModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20">
                     + إضافة
                 </button>
@@ -102,86 +103,136 @@
         </div>
     </header>
 
-    <!-- منطقة المشغل وتفاصيل الحلقة -->
-    <section id="playerSection" class="hidden container mx-auto px-4 pt-6">
-        <div id="playerContainerCard" class="bg-[#111622] rounded-2xl border border-gray-800 p-4 shadow-2xl transition-all duration-300">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <h2 id="nowPlayingTitle" class="text-lg font-bold text-rose-400 theme-text">عنوان الأنمي</h2>
-                    <p id="nowPlayingEp" class="text-sm text-gray-400">الحلقة 1</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span id="resumeNotice" class="hidden text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg">تم استئناف التشغيل من آخر نقطة</span>
-                    <button onclick="closePlayer()" class="bg-gray-800 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-sm transition">إغلاق المشغل ✕</button>
-                </div>
+    <!-- الهيكل الرئيسي: القائمة الجانبية + المحتوى -->
+    <div class="flex flex-1 relative">
+        
+        <!-- القائمة الجانبية (Sidebar) -->
+        <aside id="sidebar" class="fixed lg:sticky top-[65px] right-0 z-30 h-[calc(100vh-65px)] w-64 bg-[#111622] border-l border-gray-800 p-4 transform translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto shrink-0">
+            <div class="flex items-center justify-between lg:hidden mb-4 pb-2 border-b border-gray-800">
+                <span class="font-bold text-gray-300">الأقسام</span>
+                <button onclick="toggleSidebar()" class="text-gray-400 hover:text-white text-xl">✕</button>
             </div>
 
-            <!-- حاوية الفيديو المدمجة -->
-            <div id="playerWrapper" class="video-container relative group bg-black w-full aspect-video rounded-xl overflow-hidden shadow-lg select-none">
-                <video id="videoPlayer" class="w-full h-full object-contain cursor-pointer" playsinline></video>
-                <iframe id="iframePlayer" class="hidden w-full h-full border-0" allowfullscreen allow="autoplay"></iframe>
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">مكتبة الموقع</p>
+                <button onclick="setFilter('all')" id="btnAll" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>🏠</span> الكل (مكتبتي)
+                </button>
+                <button onclick="setFilter('episodes')" id="btnEpisodes" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>📺</span> الحلقات
+                </button>
+                <button onclick="setFilter('movies')" id="btnMovies" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>🎬</span> الأفلام
+                </button>
+                <button onclick="setFilter('anime')" id="btnAnime" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>⚔️</span> الأنيميات
+                </button>
+                <button onclick="setFilter('series')" id="btnSeries" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>🗂️</span> المسلسلات
+                </button>
+                <button onclick="setFilter('fav')" id="btnFav" class="sidebar-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span class="flex items-center gap-3"><span>❤️</span> المفضلة</span>
+                    <span id="favCount" class="theme-bg text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
 
-                <div id="videoControls" dir="ltr" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-8 pb-3 px-4 flex flex-col gap-2.5 transition-opacity duration-300 opacity-100">
-                    <div class="w-full flex items-center cursor-pointer">
-                        <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1" 
-                               class="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer hover:h-2 transition-all">
-                    </div>
-                    <div class="flex items-center justify-between text-white text-sm">
-                        <div class="flex items-center gap-3 sm:gap-4">
-                            <button id="playPauseBtn" class="hover:text-rose-500 transition focus:outline-none" title="تشغيل / إيقاف">
-                                <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            </button>
-                            <button id="rewindBtn" class="hover:text-rose-500 transition focus:outline-none" title="رجوع 10 ثواني">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"/></svg>
-                            </button>
-                            <button id="forwardBtn" class="hover:text-rose-500 transition focus:outline-none" title="تقدم 10 ثواني">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z"/></svg>
-                            </button>
-                            <span id="timeDisplay" class="text-xs font-mono text-gray-300">00:00 / 00:00</span>
+            <div class="my-4 border-t border-gray-800"></div>
+
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">تصنيفات عالمية (Jikan)</p>
+                <button onclick="setFilter('jikan_anime')" id="btnJikanAnime" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>🔥</span> أشهر الأنمي
+                </button>
+                <button onclick="setFilter('jikan_manga')" id="btnJikanManga" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>📚</span> المانغا
+                </button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- منطقة المشغل وتفاصيل الحلقة -->
+            <section id="playerSection" class="hidden px-4 sm:px-6 pt-6">
+                <div id="playerContainerCard" class="bg-[#111622] rounded-2xl border border-gray-800 p-4 shadow-2xl transition-all duration-300">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h2 id="nowPlayingTitle" class="text-lg font-bold text-rose-400 theme-text">عنوان الأنمي</h2>
+                            <p id="nowPlayingEp" class="text-sm text-gray-400">الحلقة 1</p>
                         </div>
-
-                        <div class="flex items-center gap-3">
-                            <button id="muteBtn" class="hover:text-rose-500 transition focus:outline-none" title="كتم الصوت">
-                                <svg id="volIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                            </button>
-                            <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" class="w-16 sm:w-20 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer">
-                            <button id="fullscreenBtn" class="hover:text-rose-500 transition focus:outline-none ml-1" title="تكبير / ملء الشاشة">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-                            </button>
+                        <div class="flex items-center gap-2">
+                            <span id="resumeNotice" class="hidden text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg">تم استئناف التشغيل من آخر نقطة</span>
+                            <button onclick="closePlayer()" class="bg-gray-800 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-sm transition">إغلاق المشغل ✕</button>
                         </div>
                     </div>
+
+                    <!-- حاوية الفيديو المدمجة -->
+                    <div id="playerWrapper" class="video-container relative group bg-black w-full aspect-video rounded-xl overflow-hidden shadow-lg select-none">
+                        <video id="videoPlayer" class="w-full h-full object-contain cursor-pointer" playsinline></video>
+                        <iframe id="iframePlayer" class="hidden w-full h-full border-0" allowfullscreen allow="autoplay"></iframe>
+
+                        <div id="videoControls" dir="ltr" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-8 pb-3 px-4 flex flex-col gap-2.5 transition-opacity duration-300 opacity-100">
+                            <div class="w-full flex items-center cursor-pointer">
+                                <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1" 
+                                       class="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer hover:h-2 transition-all">
+                            </div>
+                            <div class="flex items-center justify-between text-white text-sm">
+                                <div class="flex items-center gap-3 sm:gap-4">
+                                    <button id="playPauseBtn" class="hover:text-rose-500 transition focus:outline-none" title="تشغيل / إيقاف">
+                                        <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </button>
+                                    <button id="rewindBtn" class="hover:text-rose-500 transition focus:outline-none" title="رجوع 10 ثواني">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"/></svg>
+                                    </button>
+                                    <button id="forwardBtn" class="hover:text-rose-500 transition focus:outline-none" title="تقدم 10 ثواني">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z"/></svg>
+                                    </button>
+                                    <span id="timeDisplay" class="text-xs font-mono text-gray-300">00:00 / 00:00</span>
+                                </div>
+
+                                <div class="flex items-center gap-3">
+                                    <button id="muteBtn" class="hover:text-rose-500 transition focus:outline-none" title="كتم الصوت">
+                                        <svg id="volIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                                    </button>
+                                    <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" class="w-16 sm:w-20 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer">
+                                    <button id="fullscreenBtn" class="hover:text-rose-500 transition focus:outline-none ml-1" title="تكبير / ملء الشاشة">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- قائمة الحلقات الحالية -->
+                    <div class="mt-4">
+                        <h3 class="text-sm font-bold text-gray-300 mb-2">الحلقات المتوفرة:</h3>
+                        <div id="episodesList" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- قسم التعليقات التفاعلية المحلية -->
+                    <div class="mt-6 border-t border-gray-800 pt-4">
+                        <h3 class="text-sm font-bold text-gray-300 mb-3 flex items-center gap-2">
+                            <span>💬 تعليقات الحلقات</span>
+                            <span id="commentsCount" class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">0</span>
+                        </h3>
+                        <div class="flex gap-2 mb-3">
+                            <input type="text" id="commentInput" placeholder="اكتب رأيك عن الحلقة..." class="flex-1 bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-rose-500">
+                            <button onclick="addComment()" class="theme-bg hover:opacity-90 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow">إرسال</button>
+                        </div>
+                        <div id="commentsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- قائمة الحلقات الحالية -->
-            <div class="mt-4">
-                <h3 class="text-sm font-bold text-gray-300 mb-2">الحلقات المتوفرة:</h3>
-                <div id="episodesList" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <!-- قسم التعليقات التفاعلية المحلية -->
-            <div class="mt-6 border-t border-gray-800 pt-4">
-                <h3 class="text-sm font-bold text-gray-300 mb-3 flex items-center gap-2">
-                    <span>💬 تعليقات الحلقات</span>
-                    <span id="commentsCount" class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">0</span>
-                </h3>
-                <div class="flex gap-2 mb-3">
-                    <input type="text" id="commentInput" placeholder="اكتب رأيك عن الحلقة..." class="flex-1 bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-rose-500">
-                    <button onclick="addComment()" class="theme-bg hover:opacity-90 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow">إرسال</button>
+            <!-- شبكة عرض الأنميات والمانغا -->
+            <main class="px-4 sm:px-6 py-8 flex-1">
+                <div id="sectionHeader" class="mb-5 flex items-center justify-between">
+                    <h2 id="sectionTitle" class="text-xl font-bold text-white border-r-4 theme-border pr-3">مكتبة الموقع</h2>
+                    <span id="loadingIndicator" class="hidden text-xs text-amber-400 animate-pulse">جاري جلب البيانات من Jikan...</span>
                 </div>
-                <div id="commentsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
-            </div>
+                <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5"></div>
+            </main>
         </div>
-    </section>
-
-    <!-- شبكة عرض الأنميات والمانغا -->
-    <main class="container mx-auto px-4 py-8 flex-1">
-        <div id="sectionHeader" class="mb-5 flex items-center justify-between">
-            <h2 id="sectionTitle" class="text-xl font-bold text-white border-r-4 theme-border pr-3">مكتبة الموقع</h2>
-            <span id="loadingIndicator" class="hidden text-xs text-amber-400 animate-pulse">جاري جلب البيانات من Jikan...</span>
-        </div>
-        <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
-    </main>
+    </div>
 
     <!-- نافذة تسجيل الانتساب / الحساب -->
     <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -220,6 +271,15 @@
                     <input type="text" id="newAnimeTitle" required class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
                 </div>
                 <div>
+                    <label class="block text-xs text-gray-400 mb-1">القسم</label>
+                    <select id="newAnimeCategory" class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                        <option value="anime">الأنيميات</option>
+                        <option value="episodes">الحلقات</option>
+                        <option value="movies">الأفلام</option>
+                        <option value="series">المسلسلات</option>
+                    </select>
+                </div>
+                <div>
                     <label class="block text-xs text-gray-400 mb-1">رابط البوستر (صورة مباشرة أو رابط Google Drive)</label>
                     <input type="url" id="newAnimePoster" required placeholder="https://..." class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
                 </div>
@@ -249,11 +309,12 @@
     </div>
 
     <script>
-        // البيانات الافتراضية للموقع
+        // البيانات الافتراضية للموقع (تظهر فوراً عند الدخول)
         const defaultAnime = [
             {
                 id: 1,
                 title: "Bleach",
+                category: "episodes",
                 genre: "أكشن • خارق للطبيعة • شونين",
                 poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80",
                 episodes: [
@@ -272,10 +333,41 @@
             {
                 id: 2,
                 title: "One Piece",
+                category: "anime",
                 genre: "أكشن • مغامرات",
                 poster: "https://images.unsplash.com/photo-1618336753974-aae8e04506aa?auto=format&fit=crop&w=600&q=80",
                 episodes: [
                     { title: "الحلقة 1 (تجريبي HLS)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Attack on Titan",
+                category: "series",
+                genre: "أكشن • دراما • خيال",
+                poster: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80",
+                episodes: [
+                    { title: "الحلقة 1 (تجريبي)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Demon Slayer: Mugen Train",
+                category: "movies",
+                genre: "فيلم • أكشن • شونين",
+                poster: "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=600&q=80",
+                episodes: [
+                    { title: "الفيلم كامل (تجريبي)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Hunter x Hunter",
+                category: "anime",
+                genre: "أكشن • مغامرات • قوى خارقة",
+                poster: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=600&q=80",
+                episodes: [
+                    { title: "الحلقة 1 (تجريبي)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
                 ]
             }
         ];
@@ -306,6 +398,12 @@
         const muteBtn = document.getElementById('muteBtn');
         const playerWrapper = document.getElementById('playerWrapper');
         const playerContainerCard = document.getElementById('playerContainerCard');
+
+        function toggleSidebar(e) {
+            if (e) e.stopPropagation();
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
 
         function changeTheme(color) {
             currentTheme = color;
@@ -412,7 +510,7 @@
             );
 
             if (items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة (قد يستغرق جلب البيانات من Jikan لحظات)</div>`;
                 return;
             }
 
@@ -467,12 +565,14 @@
 
             const filtered = animeList.filter(anime => {
                 const matchesSearch = anime.title.toLowerCase().includes(searchQuery);
-                const matchesFav = currentFilter === 'all' || favorites.includes(anime.id);
-                return matchesSearch && matchesFav;
+                const matchesFilter = currentFilter === 'all' 
+                    || (currentFilter === 'fav' && favorites.includes(anime.id))
+                    || (anime.category === currentFilter);
+                return matchesSearch && matchesFilter;
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة في هذا القسم</div>`;
                 return;
             }
 
@@ -716,20 +816,38 @@
 
         function setFilter(filter) {
             currentFilter = filter;
-            const activeClass = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-bg text-white transition";
-            const inactiveClass = "px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1a2234] text-gray-300 hover:bg-gray-800 transition";
-
-            document.getElementById('btnAll').className = filter === 'all' ? activeClass : inactiveClass;
-            document.getElementById('btnJikanAnime').className = filter === 'jikan_anime' ? activeClass : inactiveClass;
-            document.getElementById('btnJikanManga').className = filter === 'jikan_manga' ? activeClass : inactiveClass;
-            document.getElementById('btnFav').className = (filter === 'fav' ? activeClass : inactiveClass) + " flex items-center gap-1";
+            document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
+            
+            const btnMap = {
+                'all': 'btnAll',
+                'episodes': 'btnEpisodes',
+                'movies': 'btnMovies',
+                'anime': 'btnAnime',
+                'series': 'btnSeries',
+                'fav': 'btnFav',
+                'jikan_anime': 'btnJikanAnime',
+                'jikan_manga': 'btnJikanManga'
+            };
+            if (btnMap[filter]) document.getElementById(btnMap[filter]).classList.add('active');
 
             const titleEl = document.getElementById('sectionTitle');
             if (filter === 'all') {
                 titleEl.textContent = 'مكتبة الموقع';
                 renderAnime();
+            } else if (filter === 'episodes') {
+                titleEl.textContent = '📺 الحلقات';
+                renderAnime();
+            } else if (filter === 'movies') {
+                titleEl.textContent = '🎬 الأفلام';
+                renderAnime();
+            } else if (filter === 'anime') {
+                titleEl.textContent = '⚔️ الأنيميات';
+                renderAnime();
+            } else if (filter === 'series') {
+                titleEl.textContent = '🗂️ المسلسلات';
+                renderAnime();
             } else if (filter === 'fav') {
-                titleEl.textContent = 'المفضلة';
+                titleEl.textContent = '❤️ المفضلة';
                 renderAnime();
             } else if (filter === 'jikan_anime') {
                 titleEl.textContent = '🔥 أشهر الأنمي (مباشر من Jikan)';
@@ -739,6 +857,11 @@
                 titleEl.textContent = '📚 أشهر المانغا (مباشر من Jikan)';
                 if (jikanCache.manga.length > 0) renderJikan('manga');
                 else fetchJikanData('manga');
+            }
+
+            // إغلاق القائمة الجانبية تلقائياً على الشاشات الصغيرة بعد الاختيار
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('translate-x-full');
             }
         }
 
@@ -769,6 +892,7 @@
             const newAnime = {
                 id: Date.now(),
                 title: document.getElementById('newAnimeTitle').value,
+                category: document.getElementById('newAnimeCategory').value,
                 poster: document.getElementById('newAnimePoster').value,
                 genre: document.getElementById('newAnimeGenre').value,
                 episodes: []
