@@ -19,7 +19,7 @@
             background-color: #0b0e14;
             color: #ffffff;
         }
-        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #0b0e14; }
         ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--theme-primary); }
@@ -60,6 +60,28 @@
             background-color: var(--theme-primary);
             color: #fff;
         }
+
+        /* جداول أفقية مستطيلة بالجنب */
+        .shelf-row {
+            display: flex;
+            flex-direction: row;
+            gap: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.75rem;
+            scroll-snap-type: x mandatory;
+        }
+        .shelf-card {
+            flex: 0 0 260px;
+            scroll-snap-align: start;
+        }
+        @media (min-width: 640px) {
+            .shelf-card { flex: 0 0 300px; }
+        }
+        .shelf-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -77,7 +99,7 @@
 
             <!-- شريط البحث -->
             <div class="flex-1 max-w-md mx-2">
-                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن أنمي أو مانغا..." 
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن أنمي أو مانغا أو فيلم..." 
                        class="w-full bg-[#1a2234] text-white placeholder-gray-400 px-4 py-2 rounded-xl border border-gray-700 focus:outline-none focus:border-rose-500 text-sm">
             </div>
 
@@ -115,7 +137,7 @@
 
             <div class="space-y-1.5">
                 <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">مكتبة الموقع</p>
-                <button onclick="setFilter('all')" id="btnAll" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('all')" id="btnAll" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
                     <span>🏠</span> الكل (مكتبتي)
                 </button>
                 <button onclick="setFilter('episodes')" id="btnEpisodes" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
@@ -146,7 +168,7 @@
                 <button onclick="setFilter('jikan_manga')" id="btnJikanManga" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
                     <span>📚</span> المانغا (Jikan)
                 </button>
-                <button onclick="setFilter('tmdb_trending')" id="btnTmdbTrending" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('tmdb_trending')" id="btnTmdbTrending" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
                     <span>🍿</span> الرائج عالمياً (TMDB)
                 </button>
             </div>
@@ -227,12 +249,62 @@
             </section>
 
             <!-- شبكة عرض الأنميات والمانغا -->
-            <main class="px-4 sm:px-6 py-8 flex-1">
-                <div id="sectionHeader" class="mb-5 flex items-center justify-between">
-                    <h2 id="sectionTitle" class="text-xl font-bold text-white border-r-4 theme-border pr-3">مكتبة الموقع</h2>
+            <main class="px-4 sm:px-6 py-8 flex-1 space-y-8">
+                <div id="sectionHeader" class="flex items-center justify-between">
+                    <h2 id="sectionTitle" class="text-xl font-bold text-white border-r-4 theme-border pr-3">🍿 الرائج عالمياً (مباشر من TMDB)</h2>
                     <span id="loadingIndicator" class="hidden text-xs text-amber-400 animate-pulse">جاري جلب البيانات...</span>
                 </div>
-                <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5"></div>
+
+                <!-- واجهة الجداول الأفقية المستطيلة للرئيسية (عربي / أجنبي / أنمي) -->
+                <div id="trendingTablesView" class="space-y-8">
+                    <!-- جدول 1: عربي -->
+                    <section class="bg-[#111622] border border-gray-800 rounded-2xl p-4 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-black text-emerald-400">🇸🇦 عربي (أفلام ومسلسلات)</h3>
+                            <span id="countArabic" class="text-xs text-gray-400">0 عنصر</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="shelf-table">
+                                <tbody>
+                                    <tr id="rowArabic" class="flex gap-4"></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- جدول 2: أجنبي -->
+                    <section class="bg-[#111622] border border-gray-800 rounded-2xl p-4 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-black text-sky-400">🌍 أجنبي (أفلام ومسلسلات)</h3>
+                            <span id="countForeign" class="text-xs text-gray-400">0 عنصر</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="shelf-table">
+                                <tbody>
+                                    <tr id="rowForeign" class="flex gap-4"></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- جدول 3: أنمي -->
+                    <section class="bg-[#111622] border border-gray-800 rounded-2xl p-4 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-black text-rose-400">⚔️ أنمي</h3>
+                            <span id="countAnime" class="text-xs text-gray-400">0 عنصر</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="shelf-table">
+                                <tbody>
+                                    <tr id="rowAnime" class="flex gap-4"></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- شبكة الأقسام الأخرى عند التبديل -->
+                <div id="animeGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5"></div>
             </main>
         </div>
     </div>
@@ -316,7 +388,6 @@
         const TMDB_API_KEY = 'f3d5add1177332e28153a0d354bfbce4';
         const TMDB_READ_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmM2Q1YWRkMTE3NzMzMmUyODE1M2EwZDM1NGJmYmNlNCIsIm5iZiI6MTc5NjM1MzUwOS40NjUsInN1YiI6IjZiMTIyZGU1YzkwNTIwZGIxNzI5Mzg3NyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.uWgCE5rkMzn4PirGd61UNr0k2GLSQ9G6llsgHPskfAg';
 
-        // البيانات الافتراضية للموقع (تظهر فوراً عند الدخول)
         const defaultAnime = [
             {
                 id: 1,
@@ -325,16 +396,7 @@
                 genre: "أكشن • خارق للطبيعة • شونين",
                 poster: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80",
                 episodes: [
-                    { title: "الحلقة 1", url: "https://drive.google.com/file/d/12fXQ5Nzz0E_vS4brKX86oRhi0BqjL4Rp/view?usp=drivesdk" },
-                    { title: "الحلقة 2", url: "https://drive.google.com/file/d/1q5Xrd9T0h0vzv_CJr4rxK-IjusgWHUuZ/view?usp=drivesdk" },
-                    { title: "الحلقة 3", url: "https://drive.google.com/file/d/16H1ff70twTF2F7lFocVWxWYscxg7HyyA/view?usp=drivesdk" },
-                    { title: "الحلقة 4", url: "https://drive.google.com/file/d/13AUcuKIrTIHBaGHnK6aelZjqT8QtF4-G/view?usp=drivesdk" },
-                    { title: "الحلقة 5", url: "https://drive.google.com/file/d/1YTvueG32fovo-qT4zt3_R22BRMW1maDp/view?usp=drivesdk" },
-                    { title: "الحلقة 6", url: "https://drive.google.com/file/d/185cgemGb5f3Dz5wRjcjMEf3dOlhqnLyu/view?usp=drivesdk" },
-                    { title: "الحلقة 7", url: "https://drive.google.com/file/d/1r6wPDXzpC7FVnte7_j-Aob7iB9CnZMOZ/view?usp=drivesdk" },
-                    { title: "الحلقة 8", url: "https://drive.google.com/file/d/1EFUuWAF94m6KDXWwL8rDXXsOS8g9EeTE/view?usp=drivesdk" },
-                    { title: "الحلقة 9", url: "https://drive.google.com/file/d/14Zy2YxhfXI28kHGbAifQ77nLj1MQFuou/view?usp=drivesdk" },
-                    { title: "الحلقة 10", url: "https://drive.google.com/file/d/1e_3UTetEsrQaovwatFMO0yJB8FS95hN4/view?usp=drivesdk" }
+                    { title: "الحلقة 1", url: "https://drive.google.com/file/d/12fXQ5Nzz0E_vS4brKX86oRhi0BqjL4Rp/view?usp=drivesdk" }
                 ]
             },
             {
@@ -346,36 +408,6 @@
                 episodes: [
                     { title: "الحلقة 1 (تجريبي HLS)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
                 ]
-            },
-            {
-                id: 3,
-                title: "Attack on Titan",
-                category: "series",
-                genre: "أكشن • دراما • خيال",
-                poster: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=600&q=80",
-                episodes: [
-                    { title: "الحلقة 1 (تجريبي)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-                ]
-            },
-            {
-                id: 4,
-                title: "Demon Slayer: Mugen Train",
-                category: "movies",
-                genre: "فيلم • أكشن • شونين",
-                poster: "https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=600&q=80",
-                episodes: [
-                    { title: "الفيلم كامل (تجريبي)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-                ]
-            },
-            {
-                id: 5,
-                title: "Hunter x Hunter",
-                category: "anime",
-                genre: "أكشن • مغامرات • قوى خارقة",
-                poster: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=600&q=80",
-                episodes: [
-                    { title: "الحلقة 1 (تجريبي)", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
-                ]
             }
         ];
 
@@ -385,12 +417,12 @@
         let watchHistory = JSON.parse(localStorage.getItem('animePlusHistory')) || {};
         let commentsData = JSON.parse(localStorage.getItem('animePlusComments')) || {};
         let currentTheme = localStorage.getItem('animePlusTheme') || '#e11d48';
-        let currentFilter = 'all';
+        let currentFilter = 'tmdb_trending';
         let searchQuery = '';
         let hlsInstance = null;
         let currentEpKey = null;
         let jikanCache = { anime: [], manga: [] };
-        let tmdbCache = [];
+        let tmdbGrouped = { arabic: [], foreign: [], anime: [] };
 
         const video = document.getElementById('videoPlayer');
         const iframe = document.getElementById('iframePlayer');
@@ -409,8 +441,7 @@
 
         function toggleSidebar(e) {
             if (e) e.stopPropagation();
-            const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('translate-x-full');
+            document.getElementById('sidebar').classList.toggle('translate-x-full');
         }
 
         function changeTheme(color) {
@@ -453,7 +484,6 @@
                 localStorage.setItem('animePlusUser', currentUser);
                 closeAuthModal();
                 checkVipStatus();
-                alert(`أهلاً بك يا ${currentUser}! تم تفعيل حساب الانتساب وإضاءة الـ VIP بنجاح.`);
             }
         }
 
@@ -480,88 +510,124 @@
         }
 
         function handleSearch() {
-            if (currentFilter === 'jikan_anime' || currentFilter === 'jikan_manga') {
+            if (currentFilter === 'tmdb_trending') {
+                renderTMDBTables();
+            } else if (currentFilter === 'jikan_anime' || currentFilter === 'jikan_manga') {
                 renderJikan(currentFilter === 'jikan_anime' ? 'anime' : 'manga');
-            } else if (currentFilter === 'tmdb_trending') {
-                renderTMDB();
             } else {
                 renderAnime();
             }
         }
 
-        // جلب البيانات من TMDB API باستخدام التوكن والمفتاح
+        // جلب البيانات من TMDB وتقسيمها إلى جداول: عربي / أجنبي / أنمي
         async function fetchTMDBData() {
             const loader = document.getElementById('loadingIndicator');
             loader.classList.remove('hidden');
+            const headers = {
+                Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+                accept: 'application/json'
+            };
+
             try {
-                const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?language=ar-SA&api_key=${TMDB_API_KEY}`, {
-                    headers: {
-                        Authorization: `Bearer ${TMDB_READ_TOKEN}`,
-                        accept: 'application/json'
-                    }
+                const [trendingRes, arabicMovieRes, arabicTvRes, animeRes] = await Promise.all([
+                    fetch(`https://api.themoviedb.org/3/trending/all/week?language=ar-SA&api_key=${TMDB_API_KEY}`, { headers }),
+                    fetch(`https://api.themoviedb.org/3/discover/movie?language=ar-SA&with_original_language=ar&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers }),
+                    fetch(`https://api.themoviedb.org/3/discover/tv?language=ar-SA&with_original_language=ar&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers }),
+                    fetch(`https://api.themoviedb.org/3/discover/tv?language=ar-SA&with_original_language=ja&with_genres=16&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers })
+                ]);
+
+                const [trendingJson, arabicMovieJson, arabicTvJson, animeJson] = await Promise.all([
+                    trendingRes.json(),
+                    arabicMovieRes.json(),
+                    arabicTvRes.json(),
+                    animeRes.json()
+                ]);
+
+                const trendingItems = (trendingJson.results || []).map(x => ({ ...x, media_type: x.media_type || (x.title ? 'movie' : 'tv') }));
+                const arabicItems = [
+                    ...(arabicMovieJson.results || []).map(x => ({ ...x, media_type: 'movie' })),
+                    ...(arabicTvJson.results || []).map(x => ({ ...x, media_type: 'tv' }))
+                ];
+                const animeItems = (animeJson.results || []).map(x => ({ ...x, media_type: 'tv' }));
+
+                const foreignItems = trendingItems.filter(item => {
+                    const isAnime = item.original_language === 'ja' && (item.genre_ids || []).includes(16);
+                    const isArabic = item.original_language === 'ar';
+                    return !isAnime && !isArabic;
                 });
-                const json = await res.json();
-                if (json && json.results) {
-                    tmdbCache = json.results;
-                }
+
+                tmdbGrouped = {
+                    arabic: arabicItems.slice(0, 15),
+                    foreign: foreignItems.slice(0, 15),
+                    anime: animeItems.slice(0, 15)
+                };
             } catch (err) {
                 console.error("خطأ في جلب بيانات TMDB:", err);
             } finally {
                 loader.classList.add('hidden');
-                renderTMDB();
+                renderTMDBTables();
             }
         }
 
-        function renderTMDB() {
-            searchQuery = document.getElementById('searchInput').value.toLowerCase();
-            const grid = document.getElementById('animeGrid');
-            grid.innerHTML = '';
+        function createRectTableCard(item) {
+            const title = item.title || item.name || 'بدون عنوان';
+            const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x280?text=No+Image';
+            const score = item.vote_average ? `⭐ ${item.vote_average.toFixed(1)}` : 'جديد';
+            const typeLabel = item.media_type === 'movie' ? 'فيلم' : 'مسلسل';
+            const dateText = item.release_date || item.first_air_date || '';
+            const searchWatchUrl = `https://www.google.com/search?q=${encodeURIComponent('مشاهدة ' + title + ' مترجم')}`;
 
-            const items = tmdbCache.filter(item => {
-                const title = (item.title || item.name || '').toLowerCase();
-                return title.includes(searchQuery);
-            });
-
-            if (items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة من TMDB</div>`;
-                return;
-            }
-
-            items.forEach(item => {
-                const title = item.title || item.name || 'بدون عنوان';
-                const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Image';
-                const score = item.vote_average ? `⭐ ${item.vote_average.toFixed(1)}` : 'جديد';
-                const typeLabel = item.media_type === 'movie' ? 'فيلم' : 'مسلسل';
-                const searchWatchUrl = `https://www.google.com/search?q=${encodeURIComponent('مشاهدة ' + title + ' مترجم')}`;
-
-                const card = document.createElement('div');
-                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden group hover:border-rose-500/50 transition shadow-lg flex flex-col ${currentUser ? 'hover:border-amber-400' : ''}`;
-                card.innerHTML = `
-                    <div class="relative aspect-[3/4] overflow-hidden">
-                        <img src="${poster}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#111622] via-transparent to-transparent opacity-90"></div>
-                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg">
-                            ${score}
-                        </span>
-                        <span class="absolute bottom-3 right-3 theme-bg text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-                            ${typeLabel}
-                        </span>
+            const td = document.createElement('td');
+            td.className = `shelf-card bg-[#161e30] border border-gray-700/80 rounded-xl overflow-hidden shadow-md hover:border-rose-500/60 transition ${currentUser ? 'hover:border-amber-400' : ''}`;
+            td.innerHTML = `
+                <div class="flex items-stretch h-36">
+                    <div class="w-24 shrink-0 relative bg-black">
+                        <img src="${poster}" alt="${title}" class="w-full h-full object-cover">
+                        <span class="absolute top-1.5 right-1.5 bg-black/75 text-amber-400 text-[10px] font-bold px-1.5 py-0.5 rounded">${score}</span>
                     </div>
-                    <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                    <div class="p-3 flex-1 flex flex-col justify-between min-w-0">
                         <div>
-                            <h3 class="font-bold text-sm text-white truncate" title="${title}">${title}</h3>
-                            <p class="text-xs text-gray-400 mt-0.5 truncate">${item.release_date || item.first_air_date || ''}</p>
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="theme-bg text-white text-[10px] font-bold px-2 py-0.5 rounded">${typeLabel}</span>
+                                <span class="text-[10px] text-gray-400 truncate">${dateText}</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white truncate mt-1.5" title="${title}">${title}</h4>
                         </div>
-                        <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center theme-bg hover:opacity-90 text-white text-xs font-bold py-2 rounded-xl transition mt-1">
-                            ▶ روابط المشاهدة
+                        <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center bg-[#1f2a42] hover:bg-rose-600 text-white text-xs font-bold py-1.5 rounded-lg transition">
+                            ▶ مشاهدة
                         </a>
                     </div>
-                `;
-                grid.appendChild(card);
-            });
+                </div>
+            `;
+            return td;
         }
 
-        // جلب البيانات من Jikan API للأنمي والمانغا
+        function renderTMDBTables() {
+            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filterByQuery = (arr) => arr.filter(item => {
+                const title = (item.title || item.name || '').toLowerCase();
+                return !searchQuery || title.includes(searchQuery);
+            });
+
+            const fillRow = (rowId, countId, list) => {
+                const row = document.getElementById(rowId);
+                const count = document.getElementById(countId);
+                row.innerHTML = '';
+                count.textContent = `${list.length} عنصر`;
+
+                if (list.length === 0) {
+                    row.innerHTML = `<td class="text-xs text-gray-500 py-6 px-2">لا توجد عناصر متاحة في هذا الجدول حالياً.</td>`;
+                    return;
+                }
+                list.forEach(item => row.appendChild(createRectTableCard(item)));
+            };
+
+            fillRow('rowArabic', 'countArabic', filterByQuery(tmdbGrouped.arabic));
+            fillRow('rowForeign', 'countForeign', filterByQuery(tmdbGrouped.foreign));
+            fillRow('rowAnime', 'countAnime', filterByQuery(tmdbGrouped.anime));
+        }
+
         async function fetchJikanData(type) {
             const loader = document.getElementById('loadingIndicator');
             loader.classList.remove('hidden');
@@ -571,9 +637,7 @@
                     : 'https://api.jikan.moe/v4/top/manga?limit=20';
                 const res = await fetch(endpoint);
                 const json = await res.json();
-                if (json && json.data) {
-                    jikanCache[type] = json.data;
-                }
+                if (json && json.data) jikanCache[type] = json.data;
             } catch (err) {
                 console.error("خطأ في جلب بيانات Jikan:", err);
             } finally {
@@ -587,59 +651,35 @@
             const grid = document.getElementById('animeGrid');
             grid.innerHTML = '';
 
-            const items = jikanCache[type].filter(item => 
-                item.title.toLowerCase().includes(searchQuery)
-            );
-
+            const items = jikanCache[type].filter(item => item.title.toLowerCase().includes(searchQuery));
             if (items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة (قد يستغرق جلب البيانات من Jikan لحظات)</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة</div>`;
                 return;
             }
 
             items.forEach(item => {
                 const poster = item.images?.jpg?.large_image_url || item.images?.jpg?.image_url || '';
                 const score = item.score ? `⭐ ${item.score}` : 'جديد';
-                const countText = type === 'anime' 
-                    ? (item.episodes ? `${item.episodes} حلقة` : 'مستمر') 
-                    : (item.chapters ? `${item.chapters} فصل` : 'مستمر');
-                const externalUrl = item.url;
                 const searchWatchUrl = type === 'anime'
                     ? `https://www.google.com/search?q=${encodeURIComponent('مشاهدة انمي ' + item.title + ' مترجم')}`
                     : `https://www.google.com/search?q=${encodeURIComponent('قراءة مانغا ' + item.title + ' مترجمة')}`;
 
                 const card = document.createElement('div');
-                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden group hover:border-rose-500/50 transition shadow-lg flex flex-col ${currentUser ? 'hover:border-amber-400' : ''}`;
+                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden flex flex-col`;
                 card.innerHTML = `
                     <div class="relative aspect-[3/4] overflow-hidden">
-                        <img src="${poster}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#111622] via-transparent to-transparent opacity-90"></div>
-                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg">
-                            ${score}
-                        </span>
-                        <span class="absolute bottom-3 right-3 theme-bg text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-                            ${countText}
-                        </span>
+                        <img src="${poster}" alt="${item.title}" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 bg-black/70 text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg">${score}</span>
                     </div>
                     <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
-                        <div>
-                            <h3 class="font-bold text-sm text-white truncate" title="${item.title}">${item.title}</h3>
-                            <p class="text-xs text-gray-400 mt-0.5 truncate">${item.genres?.map(g => g.name).slice(0,2).join(' • ') || (type === 'anime' ? 'أنمي' : 'مانغا')}</p>
-                        </div>
-                        <div class="flex flex-col gap-1.5 mt-1">
-                            <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center theme-bg hover:opacity-90 text-white text-xs font-bold py-2 rounded-xl transition">
-                                ${type === 'anime' ? '▶ روابط المشاهدة' : '📖 روابط القراءة'}
-                            </a>
-                            <a href="${externalUrl}" target="_blank" rel="noopener" class="w-full text-center bg-[#1a2234] hover:bg-gray-700 text-gray-300 text-[11px] font-semibold py-1.5 rounded-xl transition">
-                                التفاصيل (MAL) ↗
-                            </a>
-                        </div>
+                        <h3 class="font-bold text-sm text-white truncate">${item.title}</h3>
+                        <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center theme-bg text-white text-xs font-bold py-2 rounded-xl">▶ مشاهدة</a>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        // عرض شبكة الأنمي المحلية
         function renderAnime() {
             searchQuery = document.getElementById('searchInput').value.toLowerCase();
             const grid = document.getElementById('animeGrid');
@@ -654,33 +694,22 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة في هذا القسم</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة</div>`;
                 return;
             }
 
             filtered.forEach(anime => {
                 const isFav = favorites.includes(anime.id);
                 const card = document.createElement('div');
-                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden group hover:border-rose-500/50 transition shadow-lg flex flex-col ${currentUser ? 'hover:border-amber-400' : ''}`;
+                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden flex flex-col`;
                 card.innerHTML = `
                     <div class="relative aspect-[3/4] overflow-hidden cursor-pointer" onclick="openAnime(${anime.id})">
-                        <img src="${formatGoogleDriveImage(anime.poster)}" alt="${anime.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#111622] via-transparent to-transparent opacity-90"></div>
-                        <button onclick="toggleFav(event, ${anime.id})" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center text-lg hover:scale-110 transition">
-                            ${isFav ? '❤️' : '🤍'}
-                        </button>
-                        <span class="absolute bottom-3 right-3 theme-bg text-white text-xs font-bold px-2.5 py-1 rounded-lg">
-                            ${anime.episodes.length} حلقات
-                        </span>
+                        <img src="${formatGoogleDriveImage(anime.poster)}" alt="${anime.title}" class="w-full h-full object-cover">
+                        <button onclick="toggleFav(event, ${anime.id})" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center">${isFav ? '❤️' : '🤍'}</button>
                     </div>
                     <div class="p-3.5 flex-1 flex flex-col justify-between">
-                        <div>
-                            <h3 class="font-bold text-base text-white truncate cursor-pointer hover:text-rose-400" onclick="openAnime(${anime.id})">${anime.title}</h3>
-                            <p class="text-xs text-gray-400 mt-0.5">${anime.genre || 'أنمي'}</p>
-                        </div>
-                        <button onclick="openAnime(${anime.id})" class="mt-3 w-full bg-[#1a2234] hover:opacity-90 text-white text-xs font-bold py-2 rounded-xl transition">
-                            مشاهدة الآن
-                        </button>
+                        <h3 class="font-bold text-base text-white truncate">${anime.title}</h3>
+                        <button onclick="openAnime(${anime.id})" class="mt-3 w-full bg-[#1a2234] text-white text-xs font-bold py-2 rounded-xl">مشاهدة الآن</button>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -700,18 +729,12 @@
             const epList = document.getElementById('episodesList');
             epList.innerHTML = '';
 
-            if (anime.episodes.length === 0) {
-                epList.innerHTML = `<p class="text-xs text-gray-500">لا توجد حلقات مضافة لهذا الأنمي بعد.</p>`;
-                return;
-            }
-
             anime.episodes.forEach((ep, idx) => {
                 const btn = document.createElement('button');
                 btn.className = "ep-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1a2234] hover:bg-rose-600 text-white transition border border-gray-700";
                 btn.textContent = ep.title;
                 btn.onclick = () => playEpisode(anime.id, idx, ep, btn);
                 epList.appendChild(btn);
-
                 if (idx === 0) playEpisode(anime.id, idx, ep, btn);
             });
         }
@@ -721,14 +744,9 @@
             document.getElementById('nowPlayingEp').textContent = ep.title;
             document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('theme-bg', 'border-rose-500'));
             if (btnElement) btnElement.classList.add('theme-bg', 'border-rose-500');
-
             renderComments();
 
-            if (hlsInstance) {
-                hlsInstance.destroy();
-                hlsInstance = null;
-            }
-
+            if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
             const url = ep.url.trim();
 
             if (url.includes('drive.google.com') || (!url.endsWith('.mp4') && !url.includes('.m3u8'))) {
@@ -737,13 +755,11 @@
                 videoControls.classList.add('hidden');
                 iframe.classList.remove('hidden');
                 iframe.src = formatGoogleDriveVideo(url);
-                document.getElementById('resumeNotice').classList.add('hidden');
             } else {
                 iframe.src = '';
                 iframe.classList.add('hidden');
                 video.classList.remove('hidden');
                 videoControls.classList.remove('hidden');
-
                 if (url.includes('.m3u8') && Hls.isSupported()) {
                     hlsInstance = new Hls();
                     hlsInstance.loadSource(url);
@@ -761,192 +777,110 @@
                 const savedTime = watchHistory[currentEpKey];
                 if (savedTime > 2 && savedTime < video.duration - 5) {
                     video.currentTime = savedTime;
-                    const notice = document.getElementById('resumeNotice');
-                    notice.classList.remove('hidden');
-                    setTimeout(() => notice.classList.add('hidden'), 4000);
                 }
             }
             video.play();
         }
 
-        function togglePlay() {
-            if (video.paused) { video.play(); } else { video.pause(); }
-        }
-
+        function togglePlay() { video.paused ? video.play() : video.pause(); }
         playPauseBtn.addEventListener('click', togglePlay);
         video.addEventListener('click', togglePlay);
         video.addEventListener('play', () => { playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; });
         video.addEventListener('pause', () => { playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; });
-
         video.addEventListener('timeupdate', () => {
             if (video.duration) {
-                const percentage = (video.currentTime / video.duration) * 100;
-                progressBar.value = percentage;
-                progressBar.style.background = `linear-gradient(to right, ${currentTheme} ${percentage}%, rgba(255,255,255,0.3) ${percentage}%)`;
+                const pct = (video.currentTime / video.duration) * 100;
+                progressBar.value = pct;
                 timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-
-                if (currentEpKey && Math.floor(video.currentTime) % 5 === 0) {
-                    watchHistory[currentEpKey] = video.currentTime;
-                    localStorage.setItem('animePlusHistory', JSON.stringify(watchHistory));
-                }
             }
         });
-
-        progressBar.addEventListener('input', (e) => {
-            if (video.duration) video.currentTime = (e.target.value / 100) * video.duration;
-        });
-
+        progressBar.addEventListener('input', (e) => { if (video.duration) video.currentTime = (e.target.value / 100) * video.duration; });
         rewindBtn.addEventListener('click', () => { video.currentTime = Math.max(0, video.currentTime - 10); });
         forwardBtn.addEventListener('click', () => { video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); });
-
-        volumeBar.addEventListener('input', (e) => {
-            video.volume = e.target.value;
-            video.muted = (video.volume === 0);
-        });
-
-        muteBtn.addEventListener('click', () => {
-            video.muted = !video.muted;
-            volumeBar.value = video.muted ? 0 : video.volume;
-        });
-
+        volumeBar.addEventListener('input', (e) => { video.volume = e.target.value; video.muted = video.volume === 0; });
+        muteBtn.addEventListener('click', () => { video.muted = !video.muted; });
         fullscreenBtn.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                if (playerWrapper.requestFullscreen) playerWrapper.requestFullscreen();
-                else if (playerWrapper.webkitRequestFullscreen) playerWrapper.webkitRequestFullscreen();
-            } else {
-                if (document.exitFullscreen) document.exitFullscreen();
-            }
+            if (!document.fullscreenElement) playerWrapper.requestFullscreen?.();
+            else document.exitFullscreen?.();
         });
-
-        let hideControlsTimeout;
-        playerWrapper.addEventListener('mousemove', () => {
-            videoControls.style.opacity = '1';
-            clearTimeout(hideControlsTimeout);
-            if (!video.paused) {
-                hideControlsTimeout = setTimeout(() => { videoControls.style.opacity = '0'; }, 3000);
-            }
-        });
-
-        function formatTime(seconds) {
-            if (isNaN(seconds)) return "00:00";
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        function formatTime(s) {
+            if (isNaN(s)) return "00:00";
+            const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+            return `${m < 10 ? '0' : ''}${m}:${sec < 10 ? '0' : ''}${sec}`;
         }
-
-        function closePlayer() {
-            video.pause();
-            iframe.src = '';
-            document.getElementById('playerSection').classList.add('hidden');
-        }
+        function closePlayer() { video.pause(); iframe.src = ''; document.getElementById('playerSection').classList.add('hidden'); }
 
         function addComment() {
             const input = document.getElementById('commentInput');
             const text = input.value.trim();
             if (!text || !currentEpKey) return;
-
             const author = currentUser ? `${currentUser} (VIP)` : 'زائر';
-            if (!commentsData[currentEpKey]) commentsData[currentEpKey] = [];
-            commentsData[currentEpKey].push({ author, text, time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'}) });
-            
+            commentsData[currentEpKey] = commentsData[currentEpKey] || [];
+            commentsData[currentEpKey].push({ author, text, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
             localStorage.setItem('animePlusComments', JSON.stringify(commentsData));
             input.value = '';
             renderComments();
         }
-
         function renderComments() {
             const list = document.getElementById('commentsList');
             const countBadge = document.getElementById('commentsCount');
-            list.innerHTML = '';
-
-            const epComments = (currentEpKey && commentsData[currentEpKey]) ? commentsData[currentEpKey] : [];
+            const epComments = (currentEpKey && commentsData[currentEpKey]) || [];
             countBadge.textContent = epComments.length;
-
-            if (epComments.length === 0) {
-                list.innerHTML = `<p class="text-xs text-gray-500">لا توجد تعليقات بعد. كن أول من يعلق!</p>`;
-                return;
-            }
-
-            epComments.forEach(c => {
-                const div = document.createElement('div');
-                div.className = "bg-[#1a2234] p-2.5 rounded-xl border border-gray-800 text-xs flex flex-col gap-1";
-                div.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <span class="font-bold ${c.author.includes('VIP') ? 'text-amber-400' : 'text-rose-400'}">${c.author}</span>
-                        <span class="text-[10px] text-gray-500">${c.time}</span>
-                    </div>
-                    <p class="text-gray-300">${c.text}</p>
-                `;
-                list.appendChild(div);
-            });
+            list.innerHTML = epComments.length
+                ? epComments.map(c => `<div class="bg-[#1a2234] p-2.5 rounded-xl border border-gray-800 text-xs"><span class="font-bold text-rose-400">${c.author}</span> <span class="text-[10px] text-gray-500">${c.time}</span><p class="text-gray-300 mt-1">${c.text}</p></div>`).join('')
+                : `<p class="text-xs text-gray-500">لا توجد تعليقات بعد.</p>`;
         }
 
         function toggleFav(event, id) {
             event.stopPropagation();
-            if (favorites.includes(id)) {
-                favorites = favorites.filter(favId => favId !== id);
-            } else {
-                favorites.push(id);
-            }
+            favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
             localStorage.setItem('animePlusFavs', JSON.stringify(favorites));
             renderAnime();
         }
-
-        function updateFavCount() {
-            document.getElementById('favCount').textContent = favorites.length;
-        }
+        function updateFavCount() { document.getElementById('favCount').textContent = favorites.length; }
 
         function setFilter(filter) {
             currentFilter = filter;
             document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
-            
             const btnMap = {
-                'all': 'btnAll',
-                'episodes': 'btnEpisodes',
-                'movies': 'btnMovies',
-                'anime': 'btnAnime',
-                'series': 'btnSeries',
-                'fav': 'btnFav',
-                'jikan_anime': 'btnJikanAnime',
-                'jikan_manga': 'btnJikanManga',
-                'tmdb_trending': 'btnTmdbTrending'
+                all: 'btnAll', episodes: 'btnEpisodes', movies: 'btnMovies', anime: 'btnAnime',
+                series: 'btnSeries', fav: 'btnFav', jikan_anime: 'btnJikanAnime',
+                jikan_manga: 'btnJikanManga', tmdb_trending: 'btnTmdbTrending'
             };
             if (btnMap[filter]) document.getElementById(btnMap[filter]).classList.add('active');
 
+            const tablesView = document.getElementById('trendingTablesView');
+            const gridView = document.getElementById('animeGrid');
             const titleEl = document.getElementById('sectionTitle');
-            if (filter === 'all') {
-                titleEl.textContent = 'مكتبة الموقع';
-                renderAnime();
-            } else if (filter === 'episodes') {
-                titleEl.textContent = '📺 الحلقات';
-                renderAnime();
-            } else if (filter === 'movies') {
-                titleEl.textContent = '🎬 الأفلام';
-                renderAnime();
-            } else if (filter === 'anime') {
-                titleEl.textContent = '⚔️ الأنيميات';
-                renderAnime();
-            } else if (filter === 'series') {
-                titleEl.textContent = '🗂️ المسلسلات';
-                renderAnime();
-            } else if (filter === 'fav') {
-                titleEl.textContent = '❤️ المفضلة';
-                renderAnime();
-            } else if (filter === 'jikan_anime') {
-                titleEl.textContent = '🔥 أشهر الأنمي (مباشر من Jikan)';
-                if (jikanCache.anime.length > 0) renderJikan('anime');
-                else fetchJikanData('anime');
-            } else if (filter === 'jikan_manga') {
-                titleEl.textContent = '📚 أشهر المانغا (مباشر من Jikan)';
-                if (jikanCache.manga.length > 0) renderJikan('manga');
-                else fetchJikanData('manga');
-            } else if (filter === 'tmdb_trending') {
+
+            if (filter === 'tmdb_trending') {
                 titleEl.textContent = '🍿 الرائج عالمياً (مباشر من TMDB)';
-                if (tmdbCache.length > 0) renderTMDB();
-                else fetchTMDBData();
+                tablesView.classList.remove('hidden');
+                gridView.classList.add('hidden');
+                if (tmdbGrouped.arabic.length || tmdbGrouped.foreign.length || tmdbGrouped.anime.length) {
+                    renderTMDBTables();
+                } else {
+                    fetchTMDBData();
+                }
+            } else {
+                tablesView.classList.add('hidden');
+                gridView.classList.remove('hidden');
+                if (filter === 'jikan_anime') {
+                    titleEl.textContent = '🔥 أشهر الأنمي (مباشر من Jikan)';
+                    jikanCache.anime.length ? renderJikan('anime') : fetchJikanData('anime');
+                } else if (filter === 'jikan_manga') {
+                    titleEl.textContent = '📚 المانغا (مباشر من Jikan)';
+                    jikanCache.manga.length ? renderJikan('manga') : fetchJikanData('manga');
+                } else {
+                    const labels = {
+                        all: 'مكتبة الموقع', episodes: '📺 الحلقات', movies: '🎬 الأفلام',
+                        anime: '⚔️ الأنيميات', series: '🗂️ المسلسلات', fav: '❤️ المفضلة'
+                    };
+                    titleEl.textContent = labels[filter] || 'مكتبة الموقع';
+                    renderAnime();
+                }
             }
 
-            // إغلاق القائمة الجانبية تلقائياً على الشاشات الصغيرة بعد الاختيار
             if (window.innerWidth < 1024) {
                 document.getElementById('sidebar').classList.add('translate-x-full');
             }
@@ -955,61 +889,45 @@
         function resetHome() {
             document.getElementById('searchInput').value = '';
             closePlayer();
-            setFilter('all');
+            setFilter('tmdb_trending');
         }
 
         function openAddModal() {
-            const select = document.getElementById('selectAnimeForEp');
-            select.innerHTML = animeList.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+            document.getElementById('selectAnimeForEp').innerHTML = animeList.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
             document.getElementById('addModal').classList.remove('hidden');
         }
-
         function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
-
         function switchTab(tab) {
             const isNew = tab === 'newAnime';
             document.getElementById('formNewAnime').classList.toggle('hidden', !isNew);
             document.getElementById('formAddEp').classList.toggle('hidden', isNew);
-            document.getElementById('tabNewAnime').className = isNew ? "flex-1 py-2 rounded-lg text-sm font-bold theme-bg text-white transition" : "flex-1 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition";
-            document.getElementById('tabAddEp').className = !isNew ? "flex-1 py-2 rounded-lg text-sm font-bold theme-bg text-white transition" : "flex-1 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition";
         }
-
         function handleAddAnime(e) {
             e.preventDefault();
-            const newAnime = {
+            animeList.unshift({
                 id: Date.now(),
                 title: document.getElementById('newAnimeTitle').value,
                 category: document.getElementById('newAnimeCategory').value,
                 poster: document.getElementById('newAnimePoster').value,
                 genre: document.getElementById('newAnimeGenre').value,
                 episodes: []
-            };
-            animeList.unshift(newAnime);
+            });
             localStorage.setItem('animePlusData', JSON.stringify(animeList));
-            e.target.reset();
-            closeAddModal();
-            setFilter('all');
+            e.target.reset(); closeAddModal(); setFilter('all');
         }
-
         function handleAddEpisode(e) {
             e.preventDefault();
-            const animeId = Number(document.getElementById('selectAnimeForEp').value);
-            const anime = animeList.find(a => a.id === animeId);
+            const anime = animeList.find(a => a.id === Number(document.getElementById('selectAnimeForEp').value));
             if (anime) {
-                anime.episodes.push({
-                    title: document.getElementById('newEpTitle').value,
-                    url: document.getElementById('newEpUrl').value
-                });
+                anime.episodes.push({ title: document.getElementById('newEpTitle').value, url: document.getElementById('newEpUrl').value });
                 localStorage.setItem('animePlusData', JSON.stringify(animeList));
-                e.target.reset();
-                closeAddModal();
-                setFilter('all');
-                openAnime(animeId);
+                e.target.reset(); closeAddModal(); setFilter('all');
             }
         }
 
         checkVipStatus();
-        renderAnime();
+        updateFavCount();
+        setFilter('tmdb_trending');
     </script>
 </body>
 </html>
