@@ -139,12 +139,15 @@
             <div class="my-4 border-t border-gray-800"></div>
 
             <div class="space-y-1.5">
-                <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">تصنيفات عالمية (Jikan)</p>
+                <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">تصنيفات عالمية</p>
                 <button onclick="setFilter('jikan_anime')" id="btnJikanAnime" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
-                    <span>🔥</span> أشهر الأنمي
+                    <span>🔥</span> أشهر الأنمي (Jikan)
                 </button>
                 <button onclick="setFilter('jikan_manga')" id="btnJikanManga" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
-                    <span>📚</span> المانغا
+                    <span>📚</span> المانغا (Jikan)
+                </button>
+                <button onclick="setFilter('tmdb_trending')" id="btnTmdbTrending" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                    <span>🍿</span> الرائج عالمياً (TMDB)
                 </button>
             </div>
         </aside>
@@ -227,7 +230,7 @@
             <main class="px-4 sm:px-6 py-8 flex-1">
                 <div id="sectionHeader" class="mb-5 flex items-center justify-between">
                     <h2 id="sectionTitle" class="text-xl font-bold text-white border-r-4 theme-border pr-3">مكتبة الموقع</h2>
-                    <span id="loadingIndicator" class="hidden text-xs text-amber-400 animate-pulse">جاري جلب البيانات من Jikan...</span>
+                    <span id="loadingIndicator" class="hidden text-xs text-amber-400 animate-pulse">جاري جلب البيانات...</span>
                 </div>
                 <div id="animeGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5"></div>
             </main>
@@ -309,6 +312,10 @@
     </div>
 
     <script>
+        // إعدادات مفاتيح TMDB API
+        const TMDB_API_KEY = 'f3d5add1177332e28153a0d354bfbce4';
+        const TMDB_READ_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmM2Q1YWRkMTE3NzMzMmUyODE1M2EwZDM1NGJmYmNlNCIsIm5iZiI6MTc5NjM1MzUwOS40NjUsInN1YiI6IjZiMTIyZGU1YzkwNTIwZGIxNzI5Mzg3NyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.uWgCE5rkMzn4PirGd61UNr0k2GLSQ9G6llsgHPskfAg';
+
         // البيانات الافتراضية للموقع (تظهر فوراً عند الدخول)
         const defaultAnime = [
             {
@@ -383,6 +390,7 @@
         let hlsInstance = null;
         let currentEpKey = null;
         let jikanCache = { anime: [], manga: [] };
+        let tmdbCache = [];
 
         const video = document.getElementById('videoPlayer');
         const iframe = document.getElementById('iframePlayer');
@@ -474,9 +482,83 @@
         function handleSearch() {
             if (currentFilter === 'jikan_anime' || currentFilter === 'jikan_manga') {
                 renderJikan(currentFilter === 'jikan_anime' ? 'anime' : 'manga');
+            } else if (currentFilter === 'tmdb_trending') {
+                renderTMDB();
             } else {
                 renderAnime();
             }
+        }
+
+        // جلب البيانات من TMDB API باستخدام التوكن والمفتاح
+        async function fetchTMDBData() {
+            const loader = document.getElementById('loadingIndicator');
+            loader.classList.remove('hidden');
+            try {
+                const res = await fetch(`https://api.themoviedb.org/3/trending/all/week?language=ar-SA&api_key=${TMDB_API_KEY}`, {
+                    headers: {
+                        Authorization: `Bearer ${TMDB_READ_TOKEN}`,
+                        accept: 'application/json'
+                    }
+                });
+                const json = await res.json();
+                if (json && json.results) {
+                    tmdbCache = json.results;
+                }
+            } catch (err) {
+                console.error("خطأ في جلب بيانات TMDB:", err);
+            } finally {
+                loader.classList.add('hidden');
+                renderTMDB();
+            }
+        }
+
+        function renderTMDB() {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('animeGrid');
+            grid.innerHTML = '';
+
+            const items = tmdbCache.filter(item => {
+                const title = (item.title || item.name || '').toLowerCase();
+                return title.includes(searchQuery);
+            });
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة من TMDB</div>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const title = item.title || item.name || 'بدون عنوان';
+                const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Image';
+                const score = item.vote_average ? `⭐ ${item.vote_average.toFixed(1)}` : 'جديد';
+                const typeLabel = item.media_type === 'movie' ? 'فيلم' : 'مسلسل';
+                const searchWatchUrl = `https://www.google.com/search?q=${encodeURIComponent('مشاهدة ' + title + ' مترجم')}`;
+
+                const card = document.createElement('div');
+                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden group hover:border-rose-500/50 transition shadow-lg flex flex-col ${currentUser ? 'hover:border-amber-400' : ''}`;
+                card.innerHTML = `
+                    <div class="relative aspect-[3/4] overflow-hidden">
+                        <img src="${poster}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#111622] via-transparent to-transparent opacity-90"></div>
+                        <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg">
+                            ${score}
+                        </span>
+                        <span class="absolute bottom-3 right-3 theme-bg text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                            ${typeLabel}
+                        </span>
+                    </div>
+                    <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-white truncate" title="${title}">${title}</h3>
+                            <p class="text-xs text-gray-400 mt-0.5 truncate">${item.release_date || item.first_air_date || ''}</p>
+                        </div>
+                        <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center theme-bg hover:opacity-90 text-white text-xs font-bold py-2 rounded-xl transition mt-1">
+                            ▶ روابط المشاهدة
+                        </a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
         }
 
         // جلب البيانات من Jikan API للأنمي والمانغا
@@ -826,7 +908,8 @@
                 'series': 'btnSeries',
                 'fav': 'btnFav',
                 'jikan_anime': 'btnJikanAnime',
-                'jikan_manga': 'btnJikanManga'
+                'jikan_manga': 'btnJikanManga',
+                'tmdb_trending': 'btnTmdbTrending'
             };
             if (btnMap[filter]) document.getElementById(btnMap[filter]).classList.add('active');
 
@@ -857,6 +940,10 @@
                 titleEl.textContent = '📚 أشهر المانغا (مباشر من Jikan)';
                 if (jikanCache.manga.length > 0) renderJikan('manga');
                 else fetchJikanData('manga');
+            } else if (filter === 'tmdb_trending') {
+                titleEl.textContent = '🍿 الرائج عالمياً (مباشر من TMDB)';
+                if (tmdbCache.length > 0) renderTMDB();
+                else fetchTMDBData();
             }
 
             // إغلاق القائمة الجانبية تلقائياً على الشاشات الصغيرة بعد الاختيار
