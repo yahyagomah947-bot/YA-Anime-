@@ -5,23 +5,36 @@
      crossorigin="anonymous"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YA Anime - منصة مشاهدة الأنمي والمانغا</title>
+
+    <!-- تحسينات محركات البحث (SEO) -->
+    <title>YA Anime - مشاهدة أنمي مترجم وأفلام ومسلسلات عربية وأجنبية</title>
+    <meta name="description" content="منصة YA Anime لمشاهدة أحدث حلقات الأنمي المترجمة، المانغا، والأفلام والمسلسلات العربية والأجنبية الرائجة عالمياً بجودة عالية مجاناً.">
+    <meta name="keywords" content="YA Anime, مشاهدة أنمي, أنمي مترجم, أفلام أنمي, مانغا مترجمة, مسلسلات عربية, أفلام أجنبية, حلقات أنمي أونلاين">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="YA Anime - مشاهدة أنمي مترجم وأفلام ومسلسلات">
+    <meta property="og:description" content="شاهد أحدث حلقات الأنمي المترجمة والأفلام والمسلسلات الرائجة عالمياً على منصة YA Anime.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --theme-primary: #e11d48;
-            --theme-hover: #f43f5e;
+            --theme-primary: #7c3aed;
+            --theme-hover: #8b5cf6;
+            --bg-main: #090616;
+            --bg-surface: #140d2b;
+            --bg-card: #1b1238;
         }
         body {
             font-family: 'Cairo', sans-serif;
-            background-color: #0b0e14;
+            background: radial-gradient(circle at top, #1d1042 0%, var(--bg-main) 55%);
             color: #ffffff;
         }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0b0e14; }
-        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #090616; }
+        ::-webkit-scrollbar-thumb { background: #3b2678; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--theme-primary); }
 
         input[type="range"]::-webkit-slider-thumb {
@@ -32,143 +45,227 @@
             border-radius: 50%;
             background: var(--theme-primary);
             cursor: pointer;
-            transition: transform 0.1s;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.3);
         }
 
         .theme-bg { background-color: var(--theme-primary) !important; }
-        .theme-text { color: var(--theme-primary) !important; }
+        .theme-text { color: #a78bfa !important; }
         .theme-border { border-color: var(--theme-primary) !important; }
 
         .vip-glow {
-            box-shadow: 0 0 25px rgba(234, 179, 8, 0.4), inset 0 0 15px rgba(234, 179, 8, 0.2);
+            box-shadow: 0 0 25px rgba(234, 179, 8, 0.35), inset 0 0 14px rgba(234, 179, 8, 0.15);
             border: 2px solid #eab308 !important;
         }
         .vip-badge {
             background: linear-gradient(135deg, #eab308, #ca8a04);
             color: #000;
-            animation: pulseGlow 2s infinite;
-        }
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 5px #eab308; }
-            50% { box-shadow: 0 0 15px #eab308; }
-            100% { box-shadow: 0 0 5px #eab308; }
         }
         .sidebar-link.active {
-            background-color: var(--theme-primary);
+            background: linear-gradient(90deg, #6d28d9, #4f46e5);
             color: #fff;
         }
 
-        /* جداول أفقية مستطيلة بالجنب */
+        /* صفوف أفقية بأسلوب سينما ناو */
         .shelf-row {
-            display: flex;
-            flex-direction: row;
-            gap: 1rem;
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: clamp(110px, calc((100% - 1.5rem) / 3.15), 220px);
+            gap: 0.5rem;
             overflow-x: auto;
-            padding-bottom: 0.75rem;
+            padding-bottom: 0.35rem;
             scroll-snap-type: x mandatory;
         }
-        .shelf-card {
-            flex: 0 0 260px;
-            scroll-snap-align: start;
-        }
         @media (min-width: 640px) {
-            .shelf-card { flex: 0 0 300px; }
+            .shelf-row { grid-auto-columns: clamp(130px, calc((100% - 2rem) / 4.5), 220px); }
         }
-        .shelf-table {
+        @media (min-width: 1024px) {
+            .shelf-row { grid-auto-columns: clamp(150px, calc((100% - 3rem) / 6), 220px); }
+        }
+        .cima-card {
+            position: relative;
+            border-radius: 0.65rem;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            scroll-snap-align: start;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .cima-card:hover {
+            transform: translateY(-3px);
+            border-color: #a855f7;
+        }
+        .cima-card:focus-visible {
+            outline: 2px solid #fbbf24;
+            outline-offset: 2px;
+        }
+        .cima-poster {
+            aspect-ratio: 2 / 3;
             width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
+            object-fit: cover;
+            display: block;
+        }
+        .cima-badge-left {
+            position: absolute;
+            top: 0.35rem;
+            left: 0.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            z-index: 2;
+        }
+        .cima-badge-right {
+            position: absolute;
+            top: 0.35rem;
+            right: 0.35rem;
+            background: #eab308;
+            color: #090616;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 0.1rem 0.32rem;
+            border-radius: 0.25rem;
+            z-index: 2;
+            cursor: pointer;
+        }
+        .cima-pill {
+            background: #4c1d95;
+            color: #f3e8ff;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 0.1rem 0.32rem;
+            border-radius: 0.25rem;
+            line-height: 1.1;
+        }
+        .cima-overlay {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 1.4rem 0.4rem 0.4rem;
+            background: linear-gradient(to top, rgba(9, 6, 22, 0.96), rgba(9, 6, 22, 0.45) 65%, transparent);
+        }
+        .hub-tile {
+            min-height: 5.5rem;
+            border-radius: 0.9rem;
+            background: linear-gradient(145deg, #24134c, #120926);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+        /* Skeleton loading */
+        .skeleton {
+            background: linear-gradient(90deg, #1b1238 25%, #2a1b55 50%, #1b1238 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 0.65rem;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .skeleton-card {
+            aspect-ratio: 2 / 3;
+            width: 100%;
+        }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 2px solid #fbbf24;
+            outline-offset: 2px;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- الشريط العلوي (Navbar) -->
-    <header class="bg-[#111622]/95 backdrop-blur-md border-b border-gray-800 sticky top-0 z-40">
-        <div class="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="resetHome()">
-                <button onclick="toggleSidebar(event)" class="lg:hidden bg-[#1a2234] p-2 rounded-xl border border-gray-700 text-gray-300 hover:text-white">
+    <!-- الشريط العلوي -->
+    <header class="bg-[#0d0720]/95 backdrop-blur-md border-b border-purple-900/50 sticky top-0 z-40">
+        <div class="container mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="resetHome()">
+                <button onclick="toggleSidebar(event)" class="lg:hidden bg-[#1e1242] px-2.5 py-1.5 rounded-lg border border-purple-700/50 text-purple-200 hover:text-white text-sm" aria-label="فتح القائمة">
                     ☰
                 </button>
-                <div class="w-10 h-10 theme-bg rounded-xl flex items-center justify-center font-black text-xl shadow-lg shadow-rose-600/30 text-white">YA</div>
-                <h1 class="text-2xl font-black tracking-wide bg-gradient-to-l from-rose-500 to-amber-400 bg-clip-text text-transparent">YA Anime</h1>
+                <span class="text-xl font-black tracking-tight text-white">YA<span class="text-amber-400">Anime</span></span>
+                <nav class="hidden md:flex items-center gap-3 mr-3 text-xs font-bold text-purple-200">
+                    <button onclick="resetHome()" class="hover:text-amber-400 transition">الرئيسية</button>
+                    <button onclick="setFilter('movies')" class="hover:text-amber-400 transition">الأفلام</button>
+                    <button onclick="setFilter('series')" class="hover:text-amber-400 transition">المسلسلات</button>
+                    <button onclick="setFilter('anime')" class="hover:text-amber-400 transition">الأنمي</button>
+                    <button onclick="setFilter('jikan_manga')" class="hover:text-amber-400 transition">المانغا</button>
+                </nav>
             </div>
 
             <!-- شريط البحث -->
-            <div class="flex-1 max-w-md mx-2">
-                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن أنمي أو مانغا أو فيلم..." 
-                       class="w-full bg-[#1a2234] text-white placeholder-gray-400 px-4 py-2 rounded-xl border border-gray-700 focus:outline-none focus:border-rose-500 text-sm">
+            <div class="flex-1 min-w-[160px] max-w-sm">
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="ابحث عن أنمي، فيلم، مسلسل..."
+                       class="w-full bg-[#190e38] text-white placeholder-purple-300/60 px-3.5 py-1.5 rounded-full border border-purple-700/50 focus:outline-none focus:border-amber-400 text-xs"
+                       aria-label="بحث">
             </div>
 
-            <!-- أزرار الإجراءات والثيم والانتساب -->
-            <div class="flex flex-wrap items-center gap-2">
-                <select id="themeSelector" onchange="changeTheme(this.value)" class="bg-[#1a2234] text-gray-300 border border-gray-700 text-xs rounded-xl px-2.5 py-2 outline-none cursor-pointer">
-                    <option value="#e11d48">🎨 أحمر كلاسيكي</option>
-                    <option value="#2563eb">🎨 أزرق ملكي</option>
-                    <option value="#16a34a">🎨 أخضر زمردي</option>
-                    <option value="#9333ea">🎨 بنفسجي نيون</option>
+            <!-- أزرار الإجراءات -->
+            <div class="flex items-center gap-1.5">
+                <select id="themeSelector" onchange="changeTheme(this.value)" class="bg-[#190e38] text-purple-200 border border-purple-700/50 text-[11px] rounded-full px-2 py-1.5 outline-none cursor-pointer" aria-label="اختر الثيم">
+                    <option value="#7c3aed">💜 بنفسجي</option>
+                    <option value="#e11d48">❤️ أحمر</option>
+                    <option value="#2563eb">💙 أزرق</option>
+                    <option value="#16a34a">💚 أخضر</option>
+                    <option value="#db2777">🌸 وردي</option>
+                    <option value="#0891b2">🌊 سماوي</option>
                 </select>
 
-                <button onclick="openAddModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20">
+                <button onclick="openAddModal()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-purple-700 hover:bg-purple-600 text-white transition">
                     + إضافة
                 </button>
 
                 <div id="authSection">
-                    <button onclick="openAuthModal()" id="authBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-black transition flex items-center gap-1 shadow-lg shadow-amber-500/20">
-                        ⭐ انتسب الآن
+                    <button onclick="openAuthModal()" id="authBtn" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-[#090616] transition">
+                        ⭐ VIP
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- الهيكل الرئيسي: القائمة الجانبية + المحتوى -->
+    <!-- الهيكل الرئيسي -->
     <div class="flex flex-1 relative">
-        
-        <!-- القائمة الجانبية (Sidebar) -->
-        <aside id="sidebar" class="fixed lg:sticky top-[65px] right-0 z-30 h-[calc(100vh-65px)] w-64 bg-[#111622] border-l border-gray-800 p-4 transform translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto shrink-0">
-            <div class="flex items-center justify-between lg:hidden mb-4 pb-2 border-b border-gray-800">
-                <span class="font-bold text-gray-300">الأقسام</span>
-                <button onclick="toggleSidebar()" class="text-gray-400 hover:text-white text-xl">✕</button>
+
+        <!-- القائمة الجانبية -->
+        <aside id="sidebar" class="fixed lg:sticky top-[57px] right-0 z-30 h-[calc(100vh-57px)] w-60 bg-[#0e0722] border-l border-purple-900/50 p-3.5 transform translate-x-full lg:translate-x-0 transition-transform duration-300 overflow-y-auto shrink-0">
+            <div class="flex items-center justify-between lg:hidden mb-3 pb-2 border-b border-purple-900/50">
+                <span class="font-bold text-purple-200 text-sm">الأقسام</span>
+                <button onclick="toggleSidebar()" class="text-purple-300 hover:text-white text-lg" aria-label="إغلاق القائمة">✕</button>
             </div>
 
-            <div class="space-y-1.5">
-                <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">مكتبة الموقع</p>
-                <button onclick="setFilter('all')" id="btnAll" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+            <div class="space-y-1">
+                <p class="text-[11px] font-bold text-purple-400/70 px-3 mb-1.5">مكتبة الموقع</p>
+                <button onclick="setFilter('all')" id="btnAll" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>🏠</span> الكل (مكتبتي)
                 </button>
-                <button onclick="setFilter('episodes')" id="btnEpisodes" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('episodes')" id="btnEpisodes" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>📺</span> الحلقات
                 </button>
-                <button onclick="setFilter('movies')" id="btnMovies" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('movies')" id="btnMovies" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>🎬</span> الأفلام
                 </button>
-                <button onclick="setFilter('anime')" id="btnAnime" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('anime')" id="btnAnime" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>⚔️</span> الأنيميات
                 </button>
-                <button onclick="setFilter('series')" id="btnSeries" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('series')" id="btnSeries" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>🗂️</span> المسلسلات
                 </button>
-                <button onclick="setFilter('fav')" id="btnFav" class="sidebar-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
-                    <span class="flex items-center gap-3"><span>❤️</span> المفضلة</span>
-                    <span id="favCount" class="theme-bg text-white text-xs px-2 py-0.5 rounded-full">0</span>
+                <button onclick="setFilter('fav')" id="btnFav" class="sidebar-link w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
+                    <span class="flex items-center gap-2.5"><span>❤️</span> المفضلة</span>
+                    <span id="favCount" class="bg-amber-400 text-[#090616] text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
                 </button>
             </div>
 
-            <div class="my-4 border-t border-gray-800"></div>
+            <div class="my-3 border-t border-purple-900/50"></div>
 
-            <div class="space-y-1.5">
-                <p class="text-[11px] font-bold text-gray-500 px-3 mb-2">تصنيفات عالمية</p>
-                <button onclick="setFilter('jikan_anime')" id="btnJikanAnime" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+            <div class="space-y-1">
+                <p class="text-[11px] font-bold text-purple-400/70 px-3 mb-1.5">تصنيفات عالمية</p>
+                <button onclick="setFilter('jikan_anime')" id="btnJikanAnime" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>🔥</span> أشهر الأنمي (Jikan)
                 </button>
-                <button onclick="setFilter('jikan_manga')" id="btnJikanManga" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('jikan_manga')" id="btnJikanManga" class="sidebar-link w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>📚</span> المانغا (Jikan)
                 </button>
-                <button onclick="setFilter('tmdb_trending')" id="btnTmdbTrending" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-[#1a2234] transition">
+                <button onclick="setFilter('tmdb_trending')" id="btnTmdbTrending" class="sidebar-link active w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-purple-100 hover:bg-[#1c1040] transition">
                     <span>🍿</span> الرائج عالمياً (TMDB)
                 </button>
             </div>
@@ -176,50 +273,49 @@
 
         <!-- المحتوى الرئيسي -->
         <div class="flex-1 flex flex-col min-w-0">
-            <!-- منطقة المشغل وتفاصيل الحلقة -->
-            <section id="playerSection" class="hidden px-4 sm:px-6 pt-6">
-                <div id="playerContainerCard" class="bg-[#111622] rounded-2xl border border-gray-800 p-4 shadow-2xl transition-all duration-300">
-                    <div class="flex items-center justify-between mb-3">
+            <!-- منطقة المشغل -->
+            <section id="playerSection" class="hidden px-3 sm:px-6 pt-5">
+                <div id="playerContainerCard" class="bg-[#140c2b] rounded-2xl border border-purple-700/40 p-4 shadow-2xl transition-all duration-300">
+                    <div class="flex items-center justify-between mb-3 gap-2">
                         <div>
-                            <h2 id="nowPlayingTitle" class="text-lg font-bold text-rose-400 theme-text">عنوان الأنمي</h2>
-                            <p id="nowPlayingEp" class="text-sm text-gray-400">الحلقة 1</p>
+                            <h2 id="nowPlayingTitle" class="text-base sm:text-lg font-bold text-amber-300">عنوان الأنمي</h2>
+                            <p id="nowPlayingEp" class="text-xs text-purple-300">الحلقة 1</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="resumeNotice" class="hidden text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-lg">تم استئناف التشغيل من آخر نقطة</span>
-                            <button onclick="closePlayer()" class="bg-gray-800 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-sm transition">إغلاق المشغل ✕</button>
+                            <span id="resumeNotice" class="hidden text-[11px] bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg">تم استئناف التشغيل من آخر نقطة</span>
+                            <button onclick="closePlayer()" class="bg-[#24144d] hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">إغلاق ✕</button>
                         </div>
                     </div>
 
-                    <!-- حاوية الفيديو المدمجة -->
                     <div id="playerWrapper" class="video-container relative group bg-black w-full aspect-video rounded-xl overflow-hidden shadow-lg select-none">
                         <video id="videoPlayer" class="w-full h-full object-contain cursor-pointer" playsinline></video>
-                        <iframe id="iframePlayer" class="hidden w-full h-full border-0" allowfullscreen allow="autoplay"></iframe>
+                        <iframe id="iframePlayer" class="hidden w-full h-full border-0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" loading="lazy" referrerpolicy="no-referrer"></iframe>
 
                         <div id="videoControls" dir="ltr" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-8 pb-3 px-4 flex flex-col gap-2.5 transition-opacity duration-300 opacity-100">
                             <div class="w-full flex items-center cursor-pointer">
-                                <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1" 
-                                       class="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer hover:h-2 transition-all">
+                                <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1"
+                                       class="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer" aria-label="شريط التقدم">
                             </div>
                             <div class="flex items-center justify-between text-white text-sm">
                                 <div class="flex items-center gap-3 sm:gap-4">
-                                    <button id="playPauseBtn" class="hover:text-rose-500 transition focus:outline-none" title="تشغيل / إيقاف">
+                                    <button id="playPauseBtn" class="hover:text-amber-400 transition" title="تشغيل / إيقاف" aria-label="تشغيل">
                                         <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     </button>
-                                    <button id="rewindBtn" class="hover:text-rose-500 transition focus:outline-none" title="رجوع 10 ثواني">
+                                    <button id="rewindBtn" class="hover:text-amber-400 transition" title="رجوع 10 ثواني" aria-label="رجوع 10 ثواني">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"/></svg>
                                     </button>
-                                    <button id="forwardBtn" class="hover:text-rose-500 transition focus:outline-none" title="تقدم 10 ثواني">
+                                    <button id="forwardBtn" class="hover:text-amber-400 transition" title="تقدم 10 ثواني" aria-label="تقدم 10 ثواني">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z"/></svg>
                                     </button>
-                                    <span id="timeDisplay" class="text-xs font-mono text-gray-300">00:00 / 00:00</span>
+                                    <span id="timeDisplay" class="text-xs font-mono text-purple-200">00:00 / 00:00</span>
                                 </div>
 
                                 <div class="flex items-center gap-3">
-                                    <button id="muteBtn" class="hover:text-rose-500 transition focus:outline-none" title="كتم الصوت">
+                                    <button id="muteBtn" class="hover:text-amber-400 transition" title="كتم الصوت" aria-label="كتم الصوت">
                                         <svg id="volIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                                     </button>
-                                    <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" class="w-16 sm:w-20 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer">
-                                    <button id="fullscreenBtn" class="hover:text-rose-500 transition focus:outline-none ml-1" title="تكبير / ملء الشاشة">
+                                    <input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" class="w-16 sm:w-20 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" aria-label="مستوى الصوت">
+                                    <button id="fullscreenBtn" class="hover:text-amber-400 transition" title="ملء الشاشة" aria-label="ملء الشاشة">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l-5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                                     </button>
                                 </div>
@@ -227,127 +323,150 @@
                         </div>
                     </div>
 
-                    <!-- قائمة الحلقات الحالية -->
                     <div class="mt-4">
-                        <h3 class="text-sm font-bold text-gray-300 mb-2">الحلقات المتوفرة:</h3>
+                        <h3 class="text-xs font-bold text-purple-200 mb-2">الحلقات المتوفرة:</h3>
                         <div id="episodesList" class="flex flex-wrap gap-2"></div>
                     </div>
 
-                    <!-- قسم التعليقات التفاعلية المحلية -->
-                    <div class="mt-6 border-t border-gray-800 pt-4">
-                        <h3 class="text-sm font-bold text-gray-300 mb-3 flex items-center gap-2">
+                    <div class="mt-5 border-t border-purple-900/60 pt-4">
+                        <h3 class="text-xs font-bold text-purple-200 mb-2.5 flex items-center gap-2">
                             <span>💬 تعليقات الحلقات</span>
-                            <span id="commentsCount" class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">0</span>
+                            <span id="commentsCount" class="text-[11px] bg-[#24144d] text-amber-300 px-2 py-0.5 rounded-full">0</span>
                         </h3>
                         <div class="flex gap-2 mb-3">
-                            <input type="text" id="commentInput" placeholder="اكتب رأيك عن الحلقة..." class="flex-1 bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-rose-500">
-                            <button onclick="addComment()" class="theme-bg hover:opacity-90 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow">إرسال</button>
+                            <input type="text" id="commentInput" placeholder="اكتب رأيك عن الحلقة..." maxlength="500" class="flex-1 bg-[#1b103a] border border-purple-700/50 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400">
+                            <button onclick="addComment()" class="theme-bg hover:opacity-90 text-white font-bold px-4 py-2 rounded-xl text-xs transition">إرسال</button>
                         </div>
                         <div id="commentsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- شبكة عرض الأنميات والمانغا -->
-            <main class="px-4 sm:px-6 py-8 flex-1 space-y-8">
+            <!-- المحتوى الرئيسي -->
+            <main class="px-3 sm:px-6 py-5 flex-1 space-y-6">
+                <!-- بانر مميز -->
+                <section id="heroSpotlight" class="relative rounded-2xl overflow-hidden border border-purple-700/40 bg-gradient-to-l from-[#2b125c] via-[#170b36] to-[#0c061d] p-5 sm:p-7 shadow-2xl">
+                    <div class="max-w-xl space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-400 text-[#090616] text-[10px] font-black px-2 py-0.5 rounded">الأكثر مشاهدة</span>
+                            <span class="bg-purple-700/70 text-purple-100 text-[10px] font-bold px-2 py-0.5 rounded">أنمي • أفلام • مسلسلات</span>
+                        </div>
+                        <h2 id="heroTitle" class="text-2xl sm:text-3xl font-black text-white">YA Anime — عالم الأنمي والسينما</h2>
+                        <p id="heroSubtitle" class="text-xs sm:text-sm text-purple-200/85">تصفح أحدث الحلقات المترجمة، الأفلام العربية والأجنبية، وأشهر عناوين الأنمي والمانغا بواجهة داكنة سريعة.</p>
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button onclick="openFeaturedLibrary()" class="bg-amber-400 hover:bg-amber-300 text-[#090616] font-black text-xs px-4 py-2 rounded-full transition">▶ شاهد مكتبتك</button>
+                            <button onclick="openAddModal()" class="bg-[#281554] hover:bg-[#371d73] text-white font-bold text-xs px-4 py-2 rounded-full border border-purple-500/40 transition">+ أضف حلقة</button>
+                        </div>
+                    </div>
+
+                    <div id="miniHubBar" class="mt-5 pt-4 border-t border-purple-500/20 grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[11px] font-black">
+                        <button onclick="setFilter('anime')" class="bg-[#1b0e3d]/90 hover:border-amber-400 border border-purple-600/30 py-2 rounded-lg text-amber-300">ANIME</button>
+                        <button onclick="setFilter('movies')" class="bg-[#1b0e3d]/90 hover:border-amber-400 border border-purple-600/30 py-2 rounded-lg text-purple-100">MOVIES</button>
+                        <button onclick="setFilter('series')" class="bg-[#1b0e3d]/90 hover:border-amber-400 border border-purple-600/30 py-2 rounded-lg text-purple-100">SERIES</button>
+                        <button onclick="setFilter('jikan_anime')" class="bg-[#1b0e3d]/90 hover:border-amber-400 border border-purple-600/30 py-2 rounded-lg text-rose-300">TOP 20</button>
+                        <button onclick="setFilter('jikan_manga')" class="bg-[#1b0e3d]/90 hover:border-amber-400 border border-purple-600/30 py-2 rounded-lg text-emerald-300">MANGA</button>
+                        <button onclick="setFilter('fav')" class="bg-[#1b0e3d]/90 hover:border-amber-400 border border-purple-600/30 py-2 rounded-lg text-amber-200">FAV ★</button>
+                    </div>
+                </section>
+
                 <div id="sectionHeader" class="flex items-center justify-between">
-                    <h2 id="sectionTitle" class="text-xl font-bold text-white border-r-4 theme-border pr-3">🍿 الرائج عالمياً (مباشر من TMDB)</h2>
-                    <span id="loadingIndicator" class="hidden text-xs text-amber-400 animate-pulse">جاري جلب البيانات...</span>
+                    <h2 id="sectionTitle" class="text-base sm:text-xl font-black text-white flex items-center gap-2">
+                        <span class="w-1.5 h-6 rounded-full bg-amber-400 inline-block"></span>
+                        <span>أحدث الإضافات والرائج عالمياً</span>
+                    </h2>
+                    <span id="loadingIndicator" class="hidden text-xs text-amber-300 animate-pulse">جاري جلب البيانات...</span>
                 </div>
 
-                <!-- واجهة الجداول الأفقية المستطيلة للرئيسية (عربي / أجنبي / أنمي) -->
-                <div id="trendingTablesView" class="space-y-8">
-                    <!-- جدول 1: عربي -->
-                    <section class="bg-[#111622] border border-gray-800 rounded-2xl p-4 shadow-xl">
+                <!-- واجهة الأقسام -->
+                <div id="trendingTablesView" class="space-y-6">
+                    <section class="bg-[#120a26]/90 border border-purple-900/50 rounded-2xl p-3 sm:p-4 shadow-xl">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-base font-black text-emerald-400">🇸🇦 عربي (أفلام ومسلسلات)</h3>
-                            <span id="countArabic" class="text-xs text-gray-400">0 عنصر</span>
+                            <h3 class="text-sm sm:text-base font-black text-amber-300">⚔️ أحدث الأنمي</h3>
+                            <span id="countAnime" class="text-[11px] text-purple-300">0 عنصر</span>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="shelf-table">
-                                <tbody>
-                                    <tr id="rowArabic" class="flex gap-4"></tr>
-                                </tbody>
-                            </table>
-                        </div>
+                        <div id="rowAnime" class="shelf-row"></div>
                     </section>
 
-                    <!-- جدول 2: أجنبي -->
-                    <section class="bg-[#111622] border border-gray-800 rounded-2xl p-4 shadow-xl">
+                    <section class="bg-[#120a26]/90 border border-purple-900/50 rounded-2xl p-3 sm:p-4 shadow-xl">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-base font-black text-sky-400">🌍 أجنبي (أفلام ومسلسلات)</h3>
-                            <span id="countForeign" class="text-xs text-gray-400">0 عنصر</span>
+                            <h3 class="text-sm sm:text-base font-black text-purple-200">🇸🇦 عربي (أفلام ومسلسلات)</h3>
+                            <span id="countArabic" class="text-[11px] text-purple-300">0 عنصر</span>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="shelf-table">
-                                <tbody>
-                                    <tr id="rowForeign" class="flex gap-4"></tr>
-                                </tbody>
-                            </table>
-                        </div>
+                        <div id="rowArabic" class="shelf-row"></div>
                     </section>
 
-                    <!-- جدول 3: أنمي -->
-                    <section class="bg-[#111622] border border-gray-800 rounded-2xl p-4 shadow-xl">
+                    <section class="grid grid-cols-3 gap-2.5">
+                        <button onclick="setFilter('anime')" class="hub-tile text-amber-300 text-sm sm:text-lg">ANIME</button>
+                        <button onclick="setFilter('jikan_manga')" class="hub-tile text-purple-100 text-sm sm:text-lg">MANGA</button>
+                        <button onclick="setFilter('movies')" class="hub-tile text-emerald-300 text-sm sm:text-lg">CINEMA</button>
+                    </section>
+
+                    <section class="bg-[#120a26]/90 border border-purple-900/50 rounded-2xl p-3 sm:p-4 shadow-xl">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-base font-black text-rose-400">⚔️ أنمي</h3>
-                            <span id="countAnime" class="text-xs text-gray-400">0 عنصر</span>
+                            <h3 class="text-sm sm:text-base font-black text-sky-300">🌍 أجنبي (أفلام ومسلسلات)</h3>
+                            <span id="countForeign" class="text-[11px] text-purple-300">0 عنصر</span>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="shelf-table">
-                                <tbody>
-                                    <tr id="rowAnime" class="flex gap-4"></tr>
-                                </tbody>
-                            </table>
-                        </div>
+                        <div id="rowForeign" class="shelf-row"></div>
                     </section>
                 </div>
 
-                <!-- شبكة الأقسام الأخرى عند التبديل -->
-                <div id="animeGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5"></div>
+                <!-- شبكة الأقسام -->
+                <div id="animeGrid" class="hidden grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4"></div>
             </main>
+
+            <!-- فوتر -->
+            <footer class="border-t border-purple-900/50 bg-[#0c061d] px-4 py-5 text-center text-xs text-purple-300/80 space-y-2">
+                <div class="flex flex-wrap justify-center gap-4 font-bold">
+                    <button onclick="resetHome()" class="hover:text-amber-300">الرئيسية</button>
+                    <button onclick="setFilter('all')" class="hover:text-amber-300">المكتبة</button>
+                    <button onclick="setFilter('movies')" class="hover:text-amber-300">الأفلام</button>
+                    <button onclick="setFilter('series')" class="hover:text-amber-300">المسلسلات</button>
+                    <button onclick="openAuthModal()" class="hover:text-amber-300">عضوية VIP</button>
+                </div>
+                <p class="text-[11px] text-purple-400/70">جميع الحقوق محفوظة © YA Anime</p>
+            </footer>
         </div>
     </div>
 
-    <!-- نافذة تسجيل الانتساب / الحساب -->
+    <!-- نافذة تسجيل الانتساب -->
     <div id="authModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-[#111622] border border-amber-500/50 rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+        <div class="bg-[#140c2b] border border-amber-400/50 rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold text-amber-400 flex items-center gap-2">⭐ انتساب VIP للموقع</h3>
-                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white text-xl">✕</button>
+                <h3 class="text-lg font-bold text-amber-300">⭐ انتساب VIP للموقع</h3>
+                <button onclick="closeAuthModal()" class="text-purple-300 hover:text-white text-xl" aria-label="إغلاق">✕</button>
             </div>
-            <p class="text-xs text-gray-300 mb-4">انضم إلى قائمة المنتسبين المميزين لتحصل على إضاءة ذهبية فريدة وتمييز خاص داخل المنصة!</p>
+            <p class="text-xs text-purple-200 mb-4">انضم إلى قائمة المنتسبين المميزين لتحصل على إضاءة ذهبية فريدة وتمييز خاص داخل المنصة.</p>
             <form onsubmit="handleAuth(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">اسم المنتسب (أو اسم المستخدم)</label>
-                    <input type="text" id="authUsername" required placeholder="أدخل اسمك..." class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">اسم المنتسب</label>
+                    <input type="text" id="authUsername" required maxlength="30" placeholder="أدخل اسمك..." class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white focus:border-amber-400 outline-none">
                 </div>
-                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 rounded-xl transition mt-2 shadow-lg shadow-amber-500/20">تفعيل حساب الانتساب</button>
+                <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-[#090616] font-black py-2.5 rounded-xl transition">تفعيل حساب الانتساب</button>
             </form>
         </div>
     </div>
 
-    <!-- نافذة إضافة أنمي أو حلقة جديدة -->
+    <!-- نافذة إضافة محتوى -->
     <div id="addModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-[#111622] border border-gray-700 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+        <div class="bg-[#140c2b] border border-purple-700/60 rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-bold text-white">إضافة محتوى جديد</h3>
-                <button onclick="closeAddModal()" class="text-gray-400 hover:text-white text-xl">✕</button>
+                <h3 class="text-lg font-bold text-white">إضافة محتوى جديد</h3>
+                <button onclick="closeAddModal()" class="text-purple-300 hover:text-white text-xl" aria-label="إغلاق">✕</button>
             </div>
 
-            <div class="flex gap-2 mb-4 bg-[#1a2234] p-1 rounded-xl">
-                <button onclick="switchTab('newAnime')" id="tabNewAnime" class="flex-1 py-2 rounded-lg text-sm font-bold theme-bg text-white transition">أنمي جديد</button>
-                <button onclick="switchTab('addEp')" id="tabAddEp" class="flex-1 py-2 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition">إضافة حلقة</button>
+            <div class="flex gap-2 mb-4 bg-[#1d113d] p-1 rounded-xl">
+                <button onclick="switchTab('newAnime')" id="tabNewAnime" class="flex-1 py-2 rounded-lg text-xs font-bold theme-bg text-white transition">أنمي جديد</button>
+                <button onclick="switchTab('addEp')" id="tabAddEp" class="flex-1 py-2 rounded-lg text-xs font-bold text-purple-300 hover:text-white transition">إضافة حلقة</button>
             </div>
 
             <form id="formNewAnime" onsubmit="handleAddAnime(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">اسم الأنمي</label>
-                    <input type="text" id="newAnimeTitle" required class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">اسم الأنمي</label>
+                    <input type="text" id="newAnimeTitle" required maxlength="100" class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">القسم</label>
-                    <select id="newAnimeCategory" class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">القسم</label>
+                    <select id="newAnimeCategory" class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
                         <option value="anime">الأنيميات</option>
                         <option value="episodes">الحلقات</option>
                         <option value="movies">الأفلام</option>
@@ -355,39 +474,77 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">رابط البوستر (صورة مباشرة أو رابط Google Drive)</label>
-                    <input type="url" id="newAnimePoster" required placeholder="https://..." class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">رابط البوستر</label>
+                    <input type="url" id="newAnimePoster" required placeholder="https://..." class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">التصنيف</label>
-                    <input type="text" id="newAnimeGenre" placeholder="أكشن، مغامرات..." class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">التصنيف</label>
+                    <input type="text" id="newAnimeGenre" maxlength="60" placeholder="أكشن، مغامرات..." class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
-                <button type="submit" class="w-full theme-bg hover:opacity-90 text-white font-bold py-2.5 rounded-xl transition mt-2">حفظ الأنمي</button>
+                <button type="submit" class="w-full theme-bg hover:opacity-90 text-white font-bold py-2.5 rounded-xl transition">حفظ الأنمي</button>
             </form>
 
             <form id="formAddEp" onsubmit="handleAddEpisode(event)" class="hidden space-y-3">
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">اختر الأنمي</label>
-                    <select id="selectAnimeForEp" required class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none"></select>
+                    <label class="block text-xs text-purple-300 mb-1">اختر الأنمي</label>
+                    <select id="selectAnimeForEp" required class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none"></select>
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">رقم أو عنوان الحلقة</label>
-                    <input type="text" id="newEpTitle" required placeholder="الحلقة 1" class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">رقم أو عنوان الحلقة</label>
+                    <input type="text" id="newEpTitle" required maxlength="80" placeholder="الحلقة 1" class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs text-gray-400 mb-1">رابط الفيديو (MP4 / M3U8 / Google Drive)</label>
-                    <input type="url" id="newEpUrl" required placeholder="https://..." class="w-full bg-[#1a2234] border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:border-rose-500 outline-none">
+                    <label class="block text-xs text-purple-300 mb-1">رابط الفيديو (MP4 / M3U8 / Google Drive)</label>
+                    <input type="url" id="newEpUrl" required placeholder="https://..." class="w-full bg-[#1d113d] border border-purple-700/60 rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition mt-2">إضافة الحلقة</button>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition">إضافة الحلقة</button>
             </form>
         </div>
     </div>
 
     <script>
-        // إعدادات مفاتيح TMDB API
+        // ============================================================
+        //  ⚠️ ملاحظة أمنية: مفاتيح TMDB كانت مكشوفة سابقاً.
+        //  الأفضل نقلها إلى Backend/Proxy. تم إبقاؤها هنا مؤقتاً
+        //  لأن المشروع ثابت (static) ولا يوجد خادم.
+        //  للترقية: استخدم Cloudflare Worker أو Vercel Function.
+        // ============================================================
         const TMDB_API_KEY = 'f3d5add1177332e28153a0d354bfbce4';
         const TMDB_READ_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmM2Q1YWRkMTE3NzMzMmUyODE1M2EwZDM1NGJmYmNlNCIsIm5iZiI6MTc5NjM1MzUwOS40NjUsInN1YiI6IjZiMTIyZGU1YzkwNTIwZGIxNzI5Mzg3NyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.uWgCE5rkMzn4PirGd61UNr0k2GLSQ9G6llsgHPskfAg';
 
+        // ============================================================
+        //  أدوات الأمان - تنقية HTML لمنع XSS
+        // ============================================================
+        function escapeHTML(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // التحقق من أن رابط iframe آمن (نطاقات مسموحة فقط)
+        const SAFE_EMBED_HOSTS = [
+            'drive.google.com', 'docs.google.com',
+            'youtube.com', 'youtu.be', 'player.vimeo.com',
+            'streamable.com', 'ok.ru', 'vk.com'
+        ];
+        function isSafeEmbed(u) {
+            try {
+                const host = new URL(u).host.replace(/^www\./, '');
+                return SAFE_EMBED_HOSTS.includes(host);
+            } catch { return false; }
+        }
+
+        // التحقق من أن رابط الصورة آمن
+        function isSafeImage(u) {
+            try {
+                const url = new URL(u);
+                return ['http:', 'https:'].includes(url.protocol);
+            } catch { return false; }
+        }
+
+        // ============================================================
+        //  البيانات الافتراضية
+        // ============================================================
         const defaultAnime = [
             {
                 id: 1,
@@ -411,19 +568,38 @@
             }
         ];
 
-        let animeList = JSON.parse(localStorage.getItem('animePlusData')) || defaultAnime;
-        let favorites = JSON.parse(localStorage.getItem('animePlusFavs')) || [];
+        // ============================================================
+        //  تحميل البيانات الآمن من localStorage
+        // ============================================================
+        function safeParse(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch { return fallback; }
+        }
+        function safeSave(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (e) {
+                console.warn('فشل حفظ البيانات في localStorage:', e);
+                return false;
+            }
+        }
+
+        let animeList = safeParse('animePlusData', null) || defaultAnime;
+        let favorites = safeParse('animePlusFavs', []);
         let currentUser = localStorage.getItem('animePlusUser') || null;
-        let watchHistory = JSON.parse(localStorage.getItem('animePlusHistory')) || {};
-        let commentsData = JSON.parse(localStorage.getItem('animePlusComments')) || {};
-        let currentTheme = localStorage.getItem('animePlusTheme') || '#e11d48';
+        let watchHistory = safeParse('animePlusHistory', {});
+        let commentsData = safeParse('animePlusComments', {});
+        let currentTheme = localStorage.getItem('animePlusTheme') || '#7c3aed';
         let currentFilter = 'tmdb_trending';
-        let searchQuery = '';
         let hlsInstance = null;
         let currentEpKey = null;
         let jikanCache = { anime: [], manga: [] };
         let tmdbGrouped = { arabic: [], foreign: [], anime: [] };
 
+        // عناصر DOM
         const video = document.getElementById('videoPlayer');
         const iframe = document.getElementById('iframePlayer');
         const videoControls = document.getElementById('videoControls');
@@ -439,6 +615,9 @@
         const playerWrapper = document.getElementById('playerWrapper');
         const playerContainerCard = document.getElementById('playerContainerCard');
 
+        // ============================================================
+        //  الشريط الجانبي والثيم
+        // ============================================================
         function toggleSidebar(e) {
             if (e) e.stopPropagation();
             document.getElementById('sidebar').classList.toggle('translate-x-full');
@@ -448,25 +627,29 @@
             currentTheme = color;
             localStorage.setItem('animePlusTheme', color);
             document.documentElement.style.setProperty('--theme-primary', color);
-            document.getElementById('themeSelector').value = color;
+            const sel = document.getElementById('themeSelector');
+            if (sel) sel.value = color;
         }
         changeTheme(currentTheme);
 
+        // ============================================================
+        //  نظام VIP
+        // ============================================================
         function checkVipStatus() {
             const authSection = document.getElementById('authSection');
             if (currentUser) {
                 authSection.innerHTML = `
-                    <div class="flex items-center gap-2 bg-[#1a2234] border border-amber-500 px-3 py-1.5 rounded-xl">
-                        <span class="vip-badge text-xs font-bold px-2 py-0.5 rounded-lg">VIP</span>
-                        <span class="text-xs font-bold text-amber-400">${currentUser}</span>
-                        <button onclick="logoutUser()" class="text-gray-400 hover:text-rose-500 text-xs mr-1" title="خروج">✕</button>
+                    <div class="flex items-center gap-1.5 bg-[#1b103d] border border-amber-400 px-2.5 py-1 rounded-full">
+                        <span class="vip-badge text-[10px] font-black px-1.5 py-0.5 rounded-full">VIP</span>
+                        <span class="text-xs font-bold text-amber-300">${escapeHTML(currentUser)}</span>
+                        <button onclick="logoutUser()" class="text-purple-300 hover:text-rose-400 text-xs" title="خروج" aria-label="خروج">✕</button>
                     </div>
                 `;
                 playerContainerCard.classList.add('vip-glow');
             } else {
                 authSection.innerHTML = `
-                    <button onclick="openAuthModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-black transition flex items-center gap-1 shadow-lg shadow-amber-500/20">
-                        ⭐ انتسب الآن
+                    <button onclick="openAuthModal()" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-[#090616] transition">
+                        ⭐ VIP
                     </button>
                 `;
                 playerContainerCard.classList.remove('vip-glow');
@@ -479,11 +662,14 @@
         function handleAuth(e) {
             e.preventDefault();
             const username = document.getElementById('authUsername').value.trim();
-            if (username) {
+            // تحقق من الاسم: أحرف عربية/إنجليزية/أرقام/مسافات فقط
+            if (username && /^[\u0600-\u06FFa-zA-Z0-9 _-]{1,30}$/.test(username)) {
                 currentUser = username;
                 localStorage.setItem('animePlusUser', currentUser);
                 closeAuthModal();
                 checkVipStatus();
+            } else {
+                alert('الرجاء إدخال اسم صالح (أحرف وأرقام فقط، حتى 30 حرف)');
             }
         }
 
@@ -493,7 +679,11 @@
             checkVipStatus();
         }
 
+        // ============================================================
+        //  تحويل روابط Google Drive
+        // ============================================================
         function formatGoogleDriveImage(url) {
+            if (!isSafeImage(url)) return 'https://via.placeholder.com/400x600?text=No+Image';
             const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
             if (url.includes('drive.google.com') && match && match[1]) {
                 return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
@@ -509,41 +699,53 @@
             return url;
         }
 
+        // ============================================================
+        //  البحث مع Debounce
+        // ============================================================
+        let searchDebounceTimer;
         function handleSearch() {
-            if (currentFilter === 'tmdb_trending') {
-                renderTMDBTables();
-            } else if (currentFilter === 'jikan_anime' || currentFilter === 'jikan_manga') {
-                renderJikan(currentFilter === 'jikan_anime' ? 'anime' : 'manga');
-            } else {
-                renderAnime();
-            }
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                if (currentFilter === 'tmdb_trending') {
+                    renderTMDBTables();
+                } else if (currentFilter === 'jikan_anime' || currentFilter === 'jikan_manga') {
+                    renderJikan(currentFilter === 'jikan_anime' ? 'anime' : 'manga');
+                } else {
+                    renderAnime();
+                }
+            }, 300);
         }
 
-        // جلب البيانات من TMDB وتقسيمها إلى جداول: عربي / أجنبي / أنمي
+        // ============================================================
+        //  جلب بيانات TMDB
+        // ============================================================
         async function fetchTMDBData() {
             const loader = document.getElementById('loadingIndicator');
             loader.classList.remove('hidden');
+            renderSkeletons();
+
             const headers = {
                 Authorization: `Bearer ${TMDB_READ_TOKEN}`,
                 accept: 'application/json'
             };
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
 
             try {
                 const [trendingRes, arabicMovieRes, arabicTvRes, animeRes] = await Promise.all([
-                    fetch(`https://api.themoviedb.org/3/trending/all/week?language=ar-SA&api_key=${TMDB_API_KEY}`, { headers }),
-                    fetch(`https://api.themoviedb.org/3/discover/movie?language=ar-SA&with_original_language=ar&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers }),
-                    fetch(`https://api.themoviedb.org/3/discover/tv?language=ar-SA&with_original_language=ar&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers }),
-                    fetch(`https://api.themoviedb.org/3/discover/tv?language=ar-SA&with_original_language=ja&with_genres=16&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers })
+                    fetch(`https://api.themoviedb.org/3/trending/all/week?language=ar-SA&api_key=${TMDB_API_KEY}`, { headers, signal: controller.signal }),
+                    fetch(`https://api.themoviedb.org/3/discover/movie?language=ar-SA&with_original_language=ar&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers, signal: controller.signal }),
+                    fetch(`https://api.themoviedb.org/3/discover/tv?language=ar-SA&with_original_language=ar&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers, signal: controller.signal }),
+                    fetch(`https://api.themoviedb.org/3/discover/tv?language=ar-SA&with_original_language=ja&with_genres=16&sort_by=popularity.desc&api_key=${TMDB_API_KEY}`, { headers, signal: controller.signal })
                 ]);
 
                 const [trendingJson, arabicMovieJson, arabicTvJson, animeJson] = await Promise.all([
-                    trendingRes.json(),
-                    arabicMovieRes.json(),
-                    arabicTvRes.json(),
-                    animeRes.json()
+                    trendingRes.json(), arabicMovieRes.json(), arabicTvRes.json(), animeRes.json()
                 ]);
 
-                const trendingItems = (trendingJson.results || []).map(x => ({ ...x, media_type: x.media_type || (x.title ? 'movie' : 'tv') }));
+                const trendingItems = (trendingJson.results || []).map(x => ({
+                    ...x, media_type: x.media_type || (x.title ? 'movie' : 'tv')
+                }));
                 const arabicItems = [
                     ...(arabicMovieJson.results || []).map(x => ({ ...x, media_type: 'movie' })),
                     ...(arabicTvJson.results || []).map(x => ({ ...x, media_type: 'tv' }))
@@ -562,48 +764,74 @@
                     anime: animeItems.slice(0, 15)
                 };
             } catch (err) {
-                console.error("خطأ في جلب بيانات TMDB:", err);
+                if (err.name !== 'AbortError') console.error("خطأ في جلب بيانات TMDB:", err);
+                tmdbGrouped = {
+                    arabic: [{ title: 'تعذر تحميل البيانات', poster_path: null }],
+                    foreign: [], anime: []
+                };
             } finally {
+                clearTimeout(timeout);
                 loader.classList.add('hidden');
                 renderTMDBTables();
             }
         }
 
-        function createRectTableCard(item) {
+        // ============================================================
+        //  Skeleton Loading
+        // ============================================================
+        function renderSkeletons() {
+            ['rowAnime', 'rowArabic', 'rowForeign'].forEach(rowId => {
+                const row = document.getElementById(rowId);
+                if (!row) return;
+                row.innerHTML = '';
+                for (let i = 0; i < 6; i++) {
+                    const sk = document.createElement('div');
+                    sk.className = 'skeleton skeleton-card';
+                    row.appendChild(sk);
+                }
+            });
+        }
+
+        // ============================================================
+        //  بطاقة TMDB
+        // ============================================================
+        function createCimaCard(item) {
             const title = item.title || item.name || 'بدون عنوان';
-            const poster = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : 'https://via.placeholder.com/500x280?text=No+Image';
-            const score = item.vote_average ? `⭐ ${item.vote_average.toFixed(1)}` : 'جديد';
-            const typeLabel = item.media_type === 'movie' ? 'فيلم' : 'مسلسل';
-            const dateText = item.release_date || item.first_air_date || '';
+            const poster = item.poster_path
+                ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
+                : 'https://via.placeholder.com/400x600?text=No+Image';
+            const year = (item.release_date || item.first_air_date || '').slice(0, 4) || 'NEW';
+            const quality = item.media_type === 'movie' ? 'HD' : 'SERIES';
+            const score = item.vote_average ? item.vote_average.toFixed(1) : '★';
             const searchWatchUrl = `https://www.google.com/search?q=${encodeURIComponent('مشاهدة ' + title + ' مترجم')}`;
 
-            const td = document.createElement('td');
-            td.className = `shelf-card bg-[#161e30] border border-gray-700/80 rounded-xl overflow-hidden shadow-md hover:border-rose-500/60 transition ${currentUser ? 'hover:border-amber-400' : ''}`;
-            td.innerHTML = `
-                <div class="flex items-stretch h-36">
-                    <div class="w-24 shrink-0 relative bg-black">
-                        <img src="${poster}" alt="${title}" class="w-full h-full object-cover">
-                        <span class="absolute top-1.5 right-1.5 bg-black/75 text-amber-400 text-[10px] font-bold px-1.5 py-0.5 rounded">${score}</span>
+            const card = document.createElement('article');
+            card.className = `cima-card ${currentUser ? 'ring-1 ring-amber-400/50' : ''}`;
+            card.tabIndex = 0;
+            card.innerHTML = `
+                <div class="relative">
+                    <img src="${escapeHTML(poster)}" alt="${escapeHTML(title)}" loading="lazy" decoding="async" class="cima-poster">
+                    <div class="cima-badge-left">
+                        <span class="cima-pill">${escapeHTML(quality)}</span>
+                        <span class="cima-pill">${escapeHTML(score)}</span>
                     </div>
-                    <div class="p-3 flex-1 flex flex-col justify-between min-w-0">
-                        <div>
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="theme-bg text-white text-[10px] font-bold px-2 py-0.5 rounded">${typeLabel}</span>
-                                <span class="text-[10px] text-gray-400 truncate">${dateText}</span>
-                            </div>
-                            <h4 class="font-bold text-sm text-white truncate mt-1.5" title="${title}">${title}</h4>
-                        </div>
-                        <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center bg-[#1f2a42] hover:bg-rose-600 text-white text-xs font-bold py-1.5 rounded-lg transition">
-                            ▶ مشاهدة
+                    <span class="cima-badge-right">${escapeHTML(year)}</span>
+                    <div class="cima-overlay">
+                        <h4 class="text-[11px] font-black text-white truncate mb-1.5" title="${escapeHTML(title)}">${escapeHTML(title)}</h4>
+                        <a href="${escapeHTML(searchWatchUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-purple-700/90 hover:bg-amber-400 hover:text-[#090616] text-white text-[10px] font-black py-1 rounded transition">
+                            ▶ شاهد الآن
                         </a>
                     </div>
                 </div>
             `;
-            return td;
+            return card;
         }
 
+        // ============================================================
+        //  رسم صفوف TMDB
+        // ============================================================
         function renderTMDBTables() {
-            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
 
             const filterByQuery = (arr) => arr.filter(item => {
                 const title = (item.title || item.name || '').toLowerCase();
@@ -617,99 +845,128 @@
                 count.textContent = `${list.length} عنصر`;
 
                 if (list.length === 0) {
-                    row.innerHTML = `<td class="text-xs text-gray-500 py-6 px-2">لا توجد عناصر متاحة في هذا الجدول حالياً.</td>`;
+                    row.innerHTML = `<div class="text-xs text-purple-300/70 py-6 px-2">لا توجد عناصر متاحة حالياً.</div>`;
                     return;
                 }
-                list.forEach(item => row.appendChild(createRectTableCard(item)));
+                list.forEach(item => row.appendChild(createCimaCard(item)));
             };
 
+            fillRow('rowAnime', 'countAnime', filterByQuery(tmdbGrouped.anime));
             fillRow('rowArabic', 'countArabic', filterByQuery(tmdbGrouped.arabic));
             fillRow('rowForeign', 'countForeign', filterByQuery(tmdbGrouped.foreign));
-            fillRow('rowAnime', 'countAnime', filterByQuery(tmdbGrouped.anime));
         }
 
+        // ============================================================
+        //  جلب بيانات Jikan
+        // ============================================================
         async function fetchJikanData(type) {
             const loader = document.getElementById('loadingIndicator');
             loader.classList.remove('hidden');
+
+            const grid = document.getElementById('animeGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const sk = document.createElement('div');
+                sk.className = 'skeleton skeleton-card';
+                grid.appendChild(sk);
+            }
+
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
+
             try {
-                const endpoint = type === 'anime' 
-                    ? 'https://api.jikan.moe/v4/top/anime?limit=20' 
+                const endpoint = type === 'anime'
+                    ? 'https://api.jikan.moe/v4/top/anime?limit=20'
                     : 'https://api.jikan.moe/v4/top/manga?limit=20';
-                const res = await fetch(endpoint);
+                const res = await fetch(endpoint, { signal: controller.signal });
                 const json = await res.json();
                 if (json && json.data) jikanCache[type] = json.data;
             } catch (err) {
-                console.error("خطأ في جلب بيانات Jikan:", err);
+                if (err.name !== 'AbortError') console.error("خطأ في جلب بيانات Jikan:", err);
             } finally {
+                clearTimeout(timeout);
                 loader.classList.add('hidden');
                 renderJikan(type);
             }
         }
 
+        // ============================================================
+        //  رسم Jikan
+        // ============================================================
         function renderJikan(type) {
-            searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
             const grid = document.getElementById('animeGrid');
             grid.innerHTML = '';
 
-            const items = jikanCache[type].filter(item => item.title.toLowerCase().includes(searchQuery));
+            const items = jikanCache[type].filter(item =>
+                (item.title || '').toLowerCase().includes(searchQuery)
+            );
             if (items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center text-purple-300/70 py-12">لا توجد نتائج مطابقة</div>`;
                 return;
             }
 
             items.forEach(item => {
                 const poster = item.images?.jpg?.large_image_url || item.images?.jpg?.image_url || '';
-                const score = item.score ? `⭐ ${item.score}` : 'جديد';
+                const score = item.score ? item.score : 'NEW';
+                const title = item.title || 'بدون عنوان';
                 const searchWatchUrl = type === 'anime'
-                    ? `https://www.google.com/search?q=${encodeURIComponent('مشاهدة انمي ' + item.title + ' مترجم')}`
-                    : `https://www.google.com/search?q=${encodeURIComponent('قراءة مانغا ' + item.title + ' مترجمة')}`;
+                    ? `https://www.google.com/search?q=${encodeURIComponent('مشاهدة انمي ' + title + ' مترجم')}`
+                    : `https://www.google.com/search?q=${encodeURIComponent('قراءة مانغا ' + title + ' مترجمة')}`;
 
-                const card = document.createElement('div');
-                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden flex flex-col`;
+                const card = document.createElement('article');
+                card.className = 'cima-card';
+                card.tabIndex = 0;
                 card.innerHTML = `
-                    <div class="relative aspect-[3/4] overflow-hidden">
-                        <img src="${poster}" alt="${item.title}" class="w-full h-full object-cover">
-                        <span class="absolute top-3 left-3 bg-black/70 text-amber-400 text-xs font-bold px-2.5 py-1 rounded-lg">${score}</span>
-                    </div>
-                    <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
-                        <h3 class="font-bold text-sm text-white truncate">${item.title}</h3>
-                        <a href="${searchWatchUrl}" target="_blank" rel="noopener" class="w-full text-center theme-bg text-white text-xs font-bold py-2 rounded-xl">▶ مشاهدة</a>
+                    <div class="relative">
+                        <img src="${escapeHTML(poster)}" alt="${escapeHTML(title)}" loading="lazy" decoding="async" class="cima-poster">
+                        <div class="cima-badge-left"><span class="cima-pill">${type === 'anime' ? 'ANIME' : 'MANGA'}</span></div>
+                        <span class="cima-badge-right">★ ${escapeHTML(score)}</span>
+                        <div class="cima-overlay">
+                            <h3 class="font-black text-[11px] text-white truncate mb-1.5">${escapeHTML(title)}</h3>
+                            <a href="${escapeHTML(searchWatchUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center bg-purple-700 hover:bg-amber-400 hover:text-[#090616] text-white text-[10px] font-black py-1 rounded transition">▶ مشاهدة</a>
+                        </div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
+        // ============================================================
+        //  رسم مكتبة الأنمي المحلية
+        // ============================================================
         function renderAnime() {
-            searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
             const grid = document.getElementById('animeGrid');
             grid.innerHTML = '';
 
             const filtered = animeList.filter(anime => {
-                const matchesSearch = anime.title.toLowerCase().includes(searchQuery);
-                const matchesFilter = currentFilter === 'all' 
+                const matchesSearch = (anime.title || '').toLowerCase().includes(searchQuery);
+                const matchesFilter = currentFilter === 'all'
                     || (currentFilter === 'fav' && favorites.includes(anime.id))
                     || (anime.category === currentFilter);
                 return matchesSearch && matchesFilter;
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center text-gray-500 py-12">لا توجد نتائج مطابقة</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center text-purple-300/70 py-12">لا توجد نتائج مطابقة</div>`;
                 return;
             }
 
             filtered.forEach(anime => {
                 const isFav = favorites.includes(anime.id);
-                const card = document.createElement('div');
-                card.className = `bg-[#111622] border border-gray-800 rounded-2xl overflow-hidden flex flex-col`;
+                const card = document.createElement('article');
+                card.className = 'cima-card';
+                card.tabIndex = 0;
                 card.innerHTML = `
-                    <div class="relative aspect-[3/4] overflow-hidden cursor-pointer" onclick="openAnime(${anime.id})">
-                        <img src="${formatGoogleDriveImage(anime.poster)}" alt="${anime.title}" class="w-full h-full object-cover">
-                        <button onclick="toggleFav(event, ${anime.id})" class="absolute top-3 left-3 w-9 h-9 rounded-full bg-black/60 flex items-center justify-center">${isFav ? '❤️' : '🤍'}</button>
-                    </div>
-                    <div class="p-3.5 flex-1 flex flex-col justify-between">
-                        <h3 class="font-bold text-base text-white truncate">${anime.title}</h3>
-                        <button onclick="openAnime(${anime.id})" class="mt-3 w-full bg-[#1a2234] text-white text-xs font-bold py-2 rounded-xl">مشاهدة الآن</button>
+                    <div class="relative cursor-pointer" onclick="openAnime(${anime.id})">
+                        <img src="${escapeHTML(formatGoogleDriveImage(anime.poster))}" alt="${escapeHTML(anime.title)}" loading="lazy" decoding="async" class="cima-poster">
+                        <div class="cima-badge-left"><span class="cima-pill">${(anime.episodes || []).length} حلقة</span></div>
+                        <button onclick="toggleFav(event, ${anime.id})" class="cima-badge-right" aria-label="مفضلة">${isFav ? '❤️' : '🤍'}</button>
+                        <div class="cima-overlay">
+                            <h3 class="font-black text-[11px] text-white truncate mb-1.5">${escapeHTML(anime.title)}</h3>
+                            <button onclick="openAnime(${anime.id})" class="w-full bg-amber-400 hover:bg-amber-300 text-[#090616] text-[10px] font-black py-1 rounded transition">▶ شاهد الآن</button>
+                        </div>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -717,6 +974,14 @@
             updateFavCount();
         }
 
+        function openFeaturedLibrary() {
+            setFilter('all');
+            document.getElementById('sectionHeader').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============================================================
+        //  فتح الأنمي والمشغل
+        // ============================================================
         function openAnime(id) {
             const anime = animeList.find(a => a.id === id);
             if (!anime) return;
@@ -729,9 +994,14 @@
             const epList = document.getElementById('episodesList');
             epList.innerHTML = '';
 
+            if (!anime.episodes || anime.episodes.length === 0) {
+                epList.innerHTML = '<p class="text-xs text-purple-300/70">لا توجد حلقات متاحة بعد.</p>';
+                return;
+            }
+
             anime.episodes.forEach((ep, idx) => {
                 const btn = document.createElement('button');
-                btn.className = "ep-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1a2234] hover:bg-rose-600 text-white transition border border-gray-700";
+                btn.className = "ep-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#1d1042] hover:bg-purple-600 text-white transition border border-purple-600/40";
                 btn.textContent = ep.title;
                 btn.onclick = () => playEpisode(anime.id, idx, ep, btn);
                 epList.appendChild(btn);
@@ -742,29 +1012,53 @@
         function playEpisode(animeId, epIndex, ep, btnElement) {
             currentEpKey = `${animeId}_${epIndex}`;
             document.getElementById('nowPlayingEp').textContent = ep.title;
-            document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('theme-bg', 'border-rose-500'));
-            if (btnElement) btnElement.classList.add('theme-bg', 'border-rose-500');
+            document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('theme-bg', 'border-amber-400'));
+            if (btnElement) btnElement.classList.add('theme-bg', 'border-amber-400');
             renderComments();
 
             if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-            const url = ep.url.trim();
+
+            const url = (ep.url || '').trim();
+
+            // التحقق من أمان الرابط
+            if (!url) {
+                alert('رابط الفيديو غير صالح');
+                return;
+            }
 
             if (url.includes('drive.google.com') || (!url.endsWith('.mp4') && !url.includes('.m3u8'))) {
+                // استخدام iframe لمصادر غير MP4/HLS
+                if (!isSafeEmbed(url)) {
+                    alert('عذراً، هذا المصدر غير مدعوم أو غير آمن.');
+                    return;
+                }
                 video.pause();
                 video.classList.add('hidden');
                 videoControls.classList.add('hidden');
                 iframe.classList.remove('hidden');
                 iframe.src = formatGoogleDriveVideo(url);
             } else {
+                // استخدام مشغل الفيديو المدمج
                 iframe.src = '';
                 iframe.classList.add('hidden');
                 video.classList.remove('hidden');
                 videoControls.classList.remove('hidden');
-                if (url.includes('.m3u8') && Hls.isSupported()) {
-                    hlsInstance = new Hls();
-                    hlsInstance.loadSource(url);
-                    hlsInstance.attachMedia(video);
-                    hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => checkAndRestoreTime());
+
+                if (url.includes('.m3u8')) {
+                    if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+                        hlsInstance = new Hls({ maxBufferLength: 30 });
+                        hlsInstance.loadSource(url);
+                        hlsInstance.attachMedia(video);
+                        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => checkAndRestoreTime());
+                        hlsInstance.on(Hls.Events.ERROR, (e, data) => {
+                            if (data.fatal) console.error('HLS error:', data);
+                        });
+                    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                        video.src = url;
+                        video.onloadedmetadata = () => checkAndRestoreTime();
+                    } else {
+                        alert('متصفحك لا يدعم تشغيل هذا الفيديو.');
+                    }
                 } else {
                     video.src = url;
                     video.onloadedmetadata = () => checkAndRestoreTime();
@@ -773,72 +1067,140 @@
         }
 
         function checkAndRestoreTime() {
+            const notice = document.getElementById('resumeNotice');
+            notice.classList.add('hidden');
             if (currentEpKey && watchHistory[currentEpKey]) {
                 const savedTime = watchHistory[currentEpKey];
-                if (savedTime > 2 && savedTime < video.duration - 5) {
-                    video.currentTime = savedTime;
+                const dur = video.duration;
+                if (!isNaN(dur) && savedTime > 2 && savedTime < dur - 5) {
+                    try { video.currentTime = savedTime; } catch {}
+                    notice.classList.remove('hidden');
                 }
             }
-            video.play();
+            const playPromise = video.play();
+            if (playPromise && playPromise.catch) {
+                playPromise.catch(() => { /* التشغيل التلقائي محجوب - ينتظر تفاعل المستخدم */ });
+            }
         }
 
-        function togglePlay() { video.paused ? video.play() : video.pause(); }
+        // ============================================================
+        //  أحداث مشغل الفيديو
+        // ============================================================
+        function togglePlay() { video.paused ? video.play().catch(()=>{}) : video.pause(); }
         playPauseBtn.addEventListener('click', togglePlay);
         video.addEventListener('click', togglePlay);
         video.addEventListener('play', () => { playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; });
         video.addEventListener('pause', () => { playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; });
+
+        // حفظ التقدم كل 5 ثوانٍ فعلياً
+        let lastSavedTime = 0;
         video.addEventListener('timeupdate', () => {
             if (video.duration) {
                 const pct = (video.currentTime / video.duration) * 100;
                 progressBar.value = pct;
                 timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+
+                if (currentEpKey && Math.abs(video.currentTime - lastSavedTime) >= 5) {
+                    lastSavedTime = video.currentTime;
+                    watchHistory[currentEpKey] = video.currentTime;
+                    // حدّ السجل بـ 50 عنصر لتجنب امتلاء localStorage
+                    const keys = Object.keys(watchHistory);
+                    if (keys.length > 50) {
+                        keys.sort((a, b) => watchHistory[a] - watchHistory[b]);
+                        keys.slice(0, keys.length - 50).forEach(k => delete watchHistory[k]);
+                    }
+                    safeSave('animePlusHistory', watchHistory);
+                }
             }
         });
-        progressBar.addEventListener('input', (e) => { if (video.duration) video.currentTime = (e.target.value / 100) * video.duration; });
+
+        progressBar.addEventListener('input', (e) => {
+            if (video.duration) video.currentTime = (e.target.value / 100) * video.duration;
+        });
         rewindBtn.addEventListener('click', () => { video.currentTime = Math.max(0, video.currentTime - 10); });
         forwardBtn.addEventListener('click', () => { video.currentTime = Math.min(video.duration || 0, video.currentTime + 10); });
-        volumeBar.addEventListener('input', (e) => { video.volume = e.target.value; video.muted = video.volume === 0; });
+        volumeBar.addEventListener('input', (e) => {
+            video.volume = e.target.value;
+            video.muted = video.volume === 0;
+        });
         muteBtn.addEventListener('click', () => { video.muted = !video.muted; });
         fullscreenBtn.addEventListener('click', () => {
             if (!document.fullscreenElement) playerWrapper.requestFullscreen?.();
             else document.exitFullscreen?.();
         });
+
         function formatTime(s) {
             if (isNaN(s)) return "00:00";
             const m = Math.floor(s / 60), sec = Math.floor(s % 60);
             return `${m < 10 ? '0' : ''}${m}:${sec < 10 ? '0' : ''}${sec}`;
         }
-        function closePlayer() { video.pause(); iframe.src = ''; document.getElementById('playerSection').classList.add('hidden'); }
 
+        function closePlayer() {
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            iframe.src = '';
+            document.getElementById('playerSection').classList.add('hidden');
+        }
+
+        // ============================================================
+        //  التعليقات (مع حماية XSS)
+        // ============================================================
         function addComment() {
             const input = document.getElementById('commentInput');
             const text = input.value.trim();
             if (!text || !currentEpKey) return;
+            if (text.length > 500) { alert('التعليق طويل جداً (الحد 500 حرف)'); return; }
             const author = currentUser ? `${currentUser} (VIP)` : 'زائر';
             commentsData[currentEpKey] = commentsData[currentEpKey] || [];
-            commentsData[currentEpKey].push({ author, text, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
-            localStorage.setItem('animePlusComments', JSON.stringify(commentsData));
+            commentsData[currentEpKey].push({
+                author,
+                text,
+                time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+            safeSave('animePlusComments', commentsData);
             input.value = '';
             renderComments();
         }
+
         function renderComments() {
             const list = document.getElementById('commentsList');
             const countBadge = document.getElementById('commentsCount');
             const epComments = (currentEpKey && commentsData[currentEpKey]) || [];
             countBadge.textContent = epComments.length;
-            list.innerHTML = epComments.length
-                ? epComments.map(c => `<div class="bg-[#1a2234] p-2.5 rounded-xl border border-gray-800 text-xs"><span class="font-bold text-rose-400">${c.author}</span> <span class="text-[10px] text-gray-500">${c.time}</span><p class="text-gray-300 mt-1">${c.text}</p></div>`).join('')
-                : `<p class="text-xs text-gray-500">لا توجد تعليقات بعد.</p>`;
+
+            if (!epComments.length) {
+                list.innerHTML = `<p class="text-xs text-purple-300/60">لا توجد تعليقات بعد.</p>`;
+                return;
+            }
+            // ✅ استخدام escapeHTML لمنع XSS
+            list.innerHTML = epComments.map(c => `
+                <div class="bg-[#1b103a] p-2.5 rounded-xl border border-purple-800/50 text-xs">
+                    <span class="font-bold text-amber-300">${escapeHTML(c.author)}</span>
+                    <span class="text-[10px] text-purple-300/70">${escapeHTML(c.time)}</span>
+                    <p class="text-purple-100 mt-1">${escapeHTML(c.text)}</p>
+                </div>
+            `).join('');
         }
 
+        // ============================================================
+        //  المفضلة
+        // ============================================================
         function toggleFav(event, id) {
             event.stopPropagation();
-            favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
-            localStorage.setItem('animePlusFavs', JSON.stringify(favorites));
+            favorites = favorites.includes(id)
+                ? favorites.filter(x => x !== id)
+                : [...favorites, id];
+            safeSave('animePlusFavs', favorites);
             renderAnime();
         }
-        function updateFavCount() { document.getElementById('favCount').textContent = favorites.length; }
+        function updateFavCount() {
+            document.getElementById('favCount').textContent = favorites.length;
+        }
 
+        // ============================================================
+        //  الفلاتر
+        // ============================================================
         function setFilter(filter) {
             currentFilter = filter;
             document.querySelectorAll('.sidebar-link').forEach(btn => btn.classList.remove('active'));
@@ -847,14 +1209,17 @@
                 series: 'btnSeries', fav: 'btnFav', jikan_anime: 'btnJikanAnime',
                 jikan_manga: 'btnJikanManga', tmdb_trending: 'btnTmdbTrending'
             };
-            if (btnMap[filter]) document.getElementById(btnMap[filter]).classList.add('active');
+            if (btnMap[filter]) {
+                const btn = document.getElementById(btnMap[filter]);
+                if (btn) btn.classList.add('active');
+            }
 
             const tablesView = document.getElementById('trendingTablesView');
             const gridView = document.getElementById('animeGrid');
-            const titleEl = document.getElementById('sectionTitle');
+            const titleEl = document.querySelector('#sectionTitle span:last-child');
 
             if (filter === 'tmdb_trending') {
-                titleEl.textContent = '🍿 الرائج عالمياً (مباشر من TMDB)';
+                titleEl.textContent = 'أحدث الإضافات والرائج عالمياً';
                 tablesView.classList.remove('hidden');
                 gridView.classList.add('hidden');
                 if (tmdbGrouped.arabic.length || tmdbGrouped.foreign.length || tmdbGrouped.anime.length) {
@@ -865,23 +1230,25 @@
             } else {
                 tablesView.classList.add('hidden');
                 gridView.classList.remove('hidden');
+                gridView.classList.add('grid');
                 if (filter === 'jikan_anime') {
-                    titleEl.textContent = '🔥 أشهر الأنمي (مباشر من Jikan)';
+                    titleEl.textContent = 'أشهر الأنمي (Jikan)';
                     jikanCache.anime.length ? renderJikan('anime') : fetchJikanData('anime');
                 } else if (filter === 'jikan_manga') {
-                    titleEl.textContent = '📚 المانغا (مباشر من Jikan)';
+                    titleEl.textContent = 'المانغا (Jikan)';
                     jikanCache.manga.length ? renderJikan('manga') : fetchJikanData('manga');
                 } else {
                     const labels = {
-                        all: 'مكتبة الموقع', episodes: '📺 الحلقات', movies: '🎬 الأفلام',
-                        anime: '⚔️ الأنيميات', series: '🗂️ المسلسلات', fav: '❤️ المفضلة'
+                        all: 'مكتبة الموقع', episodes: 'الحلقات', movies: 'الأفلام',
+                        anime: 'الأنيميات', series: 'المسلسلات', fav: 'المفضلة'
                     };
                     titleEl.textContent = labels[filter] || 'مكتبة الموقع';
                     renderAnime();
                 }
             }
 
-            if (window.innerWidth < 1024) {
+            // إغلاق الشريط الجانبي على الموبايل (بدون innerWidth)
+            if (window.matchMedia('(max-width: 1023px)').matches) {
                 document.getElementById('sidebar').classList.add('translate-x-full');
             }
         }
@@ -892,42 +1259,78 @@
             setFilter('tmdb_trending');
         }
 
+        // ============================================================
+        //  إضافة محتوى جديد
+        // ============================================================
         function openAddModal() {
-            document.getElementById('selectAnimeForEp').innerHTML = animeList.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+            document.getElementById('selectAnimeForEp').innerHTML = animeList
+                .map(a => `<option value="${a.id}">${escapeHTML(a.title)}</option>`)
+                .join('');
             document.getElementById('addModal').classList.remove('hidden');
         }
         function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+
         function switchTab(tab) {
             const isNew = tab === 'newAnime';
             document.getElementById('formNewAnime').classList.toggle('hidden', !isNew);
             document.getElementById('formAddEp').classList.toggle('hidden', isNew);
+            document.getElementById('tabNewAnime').classList.toggle('theme-bg', isNew);
+            document.getElementById('tabAddEp').classList.toggle('theme-bg', !isNew);
         }
+
         function handleAddAnime(e) {
             e.preventDefault();
+            const posterUrl = document.getElementById('newAnimePoster').value;
+            if (!isSafeImage(posterUrl)) {
+                alert('رابط البوستر غير صالح');
+                return;
+            }
             animeList.unshift({
                 id: Date.now(),
-                title: document.getElementById('newAnimeTitle').value,
+                title: document.getElementById('newAnimeTitle').value.trim(),
                 category: document.getElementById('newAnimeCategory').value,
-                poster: document.getElementById('newAnimePoster').value,
-                genre: document.getElementById('newAnimeGenre').value,
+                poster: posterUrl,
+                genre: document.getElementById('newAnimeGenre').value.trim(),
                 episodes: []
             });
-            localStorage.setItem('animePlusData', JSON.stringify(animeList));
-            e.target.reset(); closeAddModal(); setFilter('all');
+            safeSave('animePlusData', animeList);
+            e.target.reset();
+            closeAddModal();
+            setFilter('all');
         }
+
         function handleAddEpisode(e) {
             e.preventDefault();
             const anime = animeList.find(a => a.id === Number(document.getElementById('selectAnimeForEp').value));
+            const epUrl = document.getElementById('newEpUrl').value.trim();
+
+            // التحقق من أمان الرابط
+            if (!isSafeEmbed(epUrl) && !epUrl.match(/\.(mp4|m3u8)(\?.*)?$/i)) {
+                alert('رابط الفيديو غير مدعوم. استخدم Google Drive أو YouTube أو رابط MP4/M3U8.');
+                return;
+            }
+
             if (anime) {
-                anime.episodes.push({ title: document.getElementById('newEpTitle').value, url: document.getElementById('newEpUrl').value });
-                localStorage.setItem('animePlusData', JSON.stringify(animeList));
-                e.target.reset(); closeAddModal(); setFilter('all');
+                anime.episodes.push({
+                    title: document.getElementById('newEpTitle').value.trim(),
+                    url: epUrl
+                });
+                safeSave('animePlusData', animeList);
+                e.target.reset();
+                closeAddModal();
+                setFilter('all');
             }
         }
 
+        // ============================================================
+        //  التهيئة
+        // ============================================================
         checkVipStatus();
         updateFavCount();
         setFilter('tmdb_trending');
     </script>
-<script data-cfasync="false" src="https://aarems.org/1/7bd04da0b4608412e5a09ce860c44853"></script></body>
+
+    <!-- ✅ الإعلان كما هو (بناءً على طلبك) -->
+    <script data-cfasync="false" src="https://aarems.org/1/7bd04da0b4608412e5a09ce860c44853"></script>
+</body>
 </html>
